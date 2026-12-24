@@ -256,7 +256,7 @@ function putDates_(ops, sh, r, c, list) {
   ops.push({ s: sh.getName(), r: r, c: c, k: 'note', b: b, a: a });
 }
 
-/** arg: {y, row, n, cells:[{m, old, v}], note:{old, v}, dates:{m, list:[['YYYY-MM-DD', 금액]]}} */
+/** arg: {y, row, n, cells:[{m, old, v}], note:{old, v}, dates:{m, list:[['YYYY-MM-DD', 금액]]}, next:내년 연납이면 true} */
 function cells_(arg, ops) {
   const sh = yearSheet_(arg.y);
   const cur = readYear_(sh).members.find((m) => m.row === arg.row && m.n === arg.n);
@@ -282,6 +282,12 @@ function cells_(arg, ops) {
   });
   if (days) putDates_(ops, sh, arg.row, days.m + 3, days.list);
   if (arg.note) put_(ops, sh, arg.row, 17, text_(arg.note.v, 60));
+  // 내년 시트가 이미 있으면 그쪽 비고에도 연납이라고 적습니다.
+  const nsh = arg.next && book_().getSheetByName(String(Number(arg.y) + 1));
+  if (nsh) {
+    const x = readYear_(nsh).members.find((m) => m.n === arg.n);
+    if (x && !/연납|완납/.test(x.note)) put_(ops, nsh, x.row, 17, x.note ? x.note + ' / 연납' : '연납');
+  }
   return arg.y + '년 ' + arg.n + ': ' + list.map((x) => x.m + '월 ' + (x.v === '' ? '비움' : x.v)).join(', ')
     + (days ? ' / ' + days.m + '월 입금한 날 ' + (days.list.map((x) => x[0]).join(', ') || '지움') : '')
     + (arg.note ? ' / 비고 "' + text_(arg.note.v, 60) + '"' : '');
@@ -381,6 +387,14 @@ function member_(arg) {
   return arg.y + '년 회원 추가: ' + n + ' (' + m + '월부터)';
 }
 
+/** 10~12월에 다음 해(y) 회비를 미리 연납했는지 */
+function paidNext_(m, y) {
+  const big = m.c.map((v, i) => (typeof v === 'number' && v >= 300000 ? i : -1)).filter((i) => i >= 0);
+  if (!big.length || big[big.length - 1] < 9) return false;
+  return m.note.replace(/\s/g, '').includes(y + '년연납')
+    || /연납|완납/.test(m.note.replace(/\d{4}년\s*연납/, '')) || big.length > 1;
+}
+
 /** arg: {y} : 직전 연도 시트를 복사해 새해 시트를 만듭니다. */
 function year_(arg) {
   const y = Number(arg.y), src = yearSheet_(y - 1), old = readYear_(src);
@@ -403,6 +417,7 @@ function year_(arg) {
   let gone = 0;
   old.members.slice().reverse().forEach((m) => {
     if (m.c.concat(m.note).some((x) => /탈퇴/.test(x)) && m.row > 3) { sh.deleteRow(m.row); gone++; }
+    else if (paidNext_(m, y)) sh.getRange(m.row, 17).setValue('연납');
     else if (/휴면/.test(m.c[11])) {
       sh.getRange(m.row, 4).setValue('휴면');
       sh.getRange(m.row, 4, 1, 12).merge();

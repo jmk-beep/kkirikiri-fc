@@ -14,7 +14,14 @@ function owed(m) {
   if (t) return [...new Set(t[1].match(/\d+/g).map(Number).filter((x) => x > 0 && x < 13))];
   return m.note.includes('납부') ? [] : m.c.flatMap((v, i) => (v === '미납' ? [i + 1] : []));
 }
-const annual = (m) => /연납|완납/.test(m.note) || m.c.some((v) => v === '연납완료' || v >= ANNUAL);
+/* m.nx: 내년 연납으로 받은 입금의 자리. 비고에 "2027년 연납"처럼 내년이 적혀 있을 때만 찾습니다. */
+const NEXT = /(\d{4})년\s*연납/;
+const nextAt = (m, y) => {
+  const t = m.note.match(NEXT);
+  if (t && +t[1] === y + 1) for (let i = 11; i > 8; i--) if (m.c[i] >= ANNUAL) return i;
+  return -1;
+};
+const annual = (m) => /연납|완납/.test(m.note.replace(NEXT, '')) || m.c.some((v, i) => v === '연납완료' || (v >= ANNUAL && i !== m.nx));
 const isPay = (v) => typeof v === 'number' && v > 0;
 const EXEMPT = (v) => typeof v === 'string' && v !== '' && !/납/.test(v);
 
@@ -24,6 +31,7 @@ function settle(years) {
     const next = {};
     y.members.forEach((m) => {
       const old = (prev[m.n] && prev[m.n].y === y.y - 1) ? prev[m.n] : null;
+      m.nx = nextAt(m, y.y);
       const lock = new Set(owed(m).map((k) => k - 1));
       const x = m.x = { cov: Array(12).fill(null), dep: Array(12).fill(null), byPrev: !!(old && old.next) };
       // "8월에 납부"인데 8월 입금이 없으면 그 뒤 첫 입금을 가리키는 것으로 봅니다.
@@ -49,9 +57,9 @@ function settle(years) {
           if (n > 0 && !x.cov[i] && !lock.has(i) && !EXEMPT(m.c[i])) { x.cov[i] = { y: y.y, m: t + 1 }; d.list.push([y.y, i + 1]); n--; }
         };
         const each = (f) => { for (let i = 0; i < 12; i++) if (f(i)) put(i); };
-        if (d.annual) {
+        if (t === m.nx || (d.annual && yearly && t > 8)) d.next = true; // 30만원은 내년 몫, 나머지는 아래에서 올해 달에 맞춥니다.
+        else if (d.annual) {
           back();
-          if (yearly && t > 8) { d.next = true; return; }
           yearly = true;
           m.c.forEach((c, i) => { if (!x.cov[i] && !EXEMPT(c)) x.cov[i] = { y: y.y, m: t + 1, annual: true }; });
           return;
@@ -98,4 +106,4 @@ function depText(d, y) {
   const p = d.list.filter((l) => l[0] < y).map((l) => l[1]), c = d.list.filter((l) => l[0] === y).map((l) => l[1]);
   return [p.length ? '작년 ' + monthsText(p) : '', c.length ? monthsText(c) : ''].filter(Boolean);
 }
-if (typeof module !== 'undefined') module.exports = { settle, owed, annual, monthsText, depText };
+if (typeof module !== 'undefined') module.exports = { ANNUAL, settle, owed, annual, monthsText, depText };
