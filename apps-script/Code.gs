@@ -5,9 +5,11 @@
  * 이름이 _로 끝나는 함수는 브라우저에서 호출할 수 없습니다.
  * 브라우저가 쓰는 입구는 login, api 두 개뿐이고, api는 매번 권한을 확인합니다.
  * 토큰이 없으면 회원(조회만), 총무 비밀번호로 받은 토큰이 있으면 총무(조회와 입력)입니다.
+ * 명단 비밀번호로 받은 토큰이 있으면 회원 명단의 핸드폰 번호까지 봅니다.
  */
 const LEDGER = '모임상세';
 const LOG = '앱 기록';
+const PEOPLE = '회원명단'; // 이름, 직책, 핸드폰, 비고
 const TOKEN_DAYS = 60;
 
 function doGet() {
@@ -22,7 +24,7 @@ function doPost(e) {
   try {
     const q = JSON.parse(e.postData.contents);
     const a = q.args || [];
-    if (q.fn === 'login') out = { value: login(a[0]) };
+    if (q.fn === 'login') out = { value: login(a[0], a[1]) };
     else if (q.fn === 'api') out = { value: api(a[0], a[1], a[2]) };
     else throw new Error('알 수 없는 요청입니다.');
   } catch (err) {
@@ -49,8 +51,10 @@ function setCode() {
   p.setProperty('SECRET', Utilities.getUuid() + Utilities.getUuid());
   p.setProperty('ADMIN', hmac_('code:' + admin));
   p.deleteProperty('MEMBER');
+  const club = p.getProperty('CLUB');
+  p.deleteProperty('CLUB');
   CacheService.getScriptCache().remove('fails');
-  ui.alert('저장했습니다. 이전에 로그인한 기기는 다시 로그인해야 합니다.');
+  ui.alert('저장했습니다. 이전에 로그인한 기기는 다시 로그인해야 합니다.' + (club ? ' 명단 비밀번호도 앱에서 다시 정해 주세요.' : ''));
 }
 
 /* ---------- 로그인 ---------- */
@@ -63,39 +67,46 @@ function hmac_(text) {
 }
 
 /** 4자리는 짐작하기 쉬우므로 10번 틀리면 6시간 잠급니다. 한꺼번에 여러 번 시도하지 못하게 한 명씩 처리합니다. */
-function login(code) {
+function login(code, kind) {
   const lock = LockService.getScriptLock();
   if (!lock.tryLock(20000)) throw new Error('잠시 뒤 다시 해 주세요.');
-  try { return login_(code); } finally { lock.releaseLock(); }
+  try { return login_(code, kind === 'club' ? 'club' : 'admin'); } finally { lock.releaseLock(); }
 }
 
-function login_(code) {
-  const cache = CacheService.getScriptCache();
-  const fails = Number(cache.get('fails') || 0);
-  if (fails >= 10) throw new Error('10번 틀려서 6시간 동안 잠겼습니다. 총무는 시트에서 비밀번호를 다시 설정하면 바로 풀립니다.');
+function login_(code, kind) {
+  // 회원이 명단 비밀번호를 틀려도 총무 로그인은 잠기지 않도록 따로 셉니다.
+  const cache = CacheService.getScriptCache(), key = kind === 'club' ? 'failsClub' : 'fails';
+  const fails = Number(cache.get(key) || 0);
+  if (fails >= 10) throw new Error('10번 틀려서 6시간 동안 잠겼습니다. 총무가 비밀번호를 다시 정하면 바로 풀립니다.');
   const p = PropertiesService.getScriptProperties();
-  const h = hmac_('code:' + String(code || '').trim());
-  if (h !== p.getProperty('ADMIN')) {
-    cache.put('fails', String(fails + 1), 21600);
+  const want = p.getProperty(kind === 'club' ? 'CLUB' : 'ADMIN');
+  if (!want && kind === 'club') throw new Error('명단 비밀번호가 아직 없습니다. 총무에게 문의해 주세요.');
+  if (codeHash_(kind, code) !== want) {
+    cache.put(key, String(fails + 1), 21600);
     throw new Error('비밀번호가 맞지 않습니다.');
   }
-  cache.remove('fails');
-  const body = 'admin.' + (Date.now() + TOKEN_DAYS * 864e5);
-  return { token: body + '.' + hmac_('token:' + body) };
+  cache.remove(key);
+  const body = kind + '.' + (Date.now() + (kind === 'club' ? 365 : TOKEN_DAYS) * 864e5);
+  return { token: body + '.' + sign_(body) };
 }
+
+const codeHash_ = (kind, code) => hmac_((kind === 'club' ? 'club:' : 'code:') + String(code || '').trim());
+/** 명단 비밀번호를 바꾸면 전에 받은 명단 토큰은 못 쓰게 됩니다. */
+const sign_ = (body) => hmac_('token:' + body
+  + (body.indexOf('club.') === 0 ? '.' + PropertiesService.getScriptProperties().getProperty('CLUB') : ''));
 
 function role_(token) {
   if (!token) return 'member';
   const a = String(token || '').split('.');
-  if (a.length !== 3 || a[0] !== 'admin' || Number(a[1]) < Date.now() || hmac_('token:' + a[0] + '.' + a[1]) !== a[2]) {
+  if (a.length !== 3 || (a[0] !== 'admin' && a[0] !== 'club') || !(Number(a[1]) > Date.now()) || sign_(a[0] + '.' + a[1]) !== a[2]) {
     throw new Error('LOGIN');
   }
-  return 'admin';
+  return a[0];
 }
 
 /* ---------- 입구 ---------- */
 
-const WRITES_ = { cells: cells_, expense: expense_, income: income_, member: member_, year: year_, undo: undo_ };
+const WRITES_ = { cells: cells_, expense: expense_, income: income_, member: member_, year: year_, undo: undo_, person: person_, code: code_ };
 
 function api(token, action, arg) {
   const role = role_(token);
@@ -201,10 +212,62 @@ function readLedger_() {
 function load_(role) {
   const years = book_().getSheets().filter((s) => /^\d{4}$/.test(s.getName()))
     .map(readYear_).sort((a, b) => a.y - b.y);
-  return { role: role, years: years, ledger: readLedger_(), dates: true, url: role === 'admin' ? book_().getUrl() : '' };
+  return { role: role, years: years, ledger: readLedger_(), dates: true,
+    people: readPeople_(role, years), club: !!PropertiesService.getScriptProperties().getProperty('CLUB'), url: role === 'admin' ? book_().getUrl() : '' };
+}
+
+/** 010-1234-5678 모양으로 맞춥니다. 시트가 숫자로 바꿔 앞의 0이 빠진 번호도 되살립니다. */
+function tel_(s) {
+  let d = String(s || '').replace(/\D/g, '');
+  if (/^1[016789]\d{7,8}$/.test(d)) d = '0' + d;
+  return d.replace(/^(02|\d{3})(\d{3,4})(\d{4})$/, '$1-$2-$3');
+}
+
+/** 핸드폰과 비고는 총무와 명단 비밀번호를 넣은 회원에게만 보냅니다. 탈퇴한 회원은 뺍니다. */
+function readPeople_(role, years) {
+  const sh = book_().getSheetByName(PEOPLE), last = sh ? sh.getLastRow() : 0;
+  if (last < 2) return [];
+  const now = years.length ? years[years.length - 1].members : [];
+  const gone = (n) => {
+    const m = now.find((x) => x.n === n);
+    return m ? m.c.concat(m.note).some((x) => /탈퇴/.test(x)) : years.some((y) => y.members.some((x) => x.n === n));
+  };
+  return sh.getRange(2, 1, last - 1, 4).getDisplayValues()
+    .map((r) => r.map((x) => String(x).trim())).filter((r) => r[0] && !gone(r[0]))
+    .map((r) => (role === 'member' ? { n: r[0], job: r[1] } : { n: r[0], job: r[1], tel: tel_(r[2]), memo: r[3] }));
 }
 
 /* ---------- 쓰기 ---------- */
+
+/** arg: {n, job, tel, memo} : 회원 명단에 적습니다. 시트가 없으면 만듭니다. */
+function person_(arg, ops) {
+  const n = text_(arg.n, 20), tel = tel_(arg.tel);
+  if (!n) throw new Error('이름을 적어 주세요.');
+  if (tel && !/^0\d{1,2}-\d{3,4}-\d{4}$/.test(tel)) throw new Error('핸드폰 번호를 확인해 주세요.');
+  let sh = book_().getSheetByName(PEOPLE);
+  if (!sh) {
+    sh = book_().insertSheet(PEOPLE, book_().getSheets().length);
+    sh.appendRow(['이름', '직책', '핸드폰', '비고']);
+  }
+  const names = sh.getRange(1, 1, sh.getLastRow(), 1).getDisplayValues().map((r) => r[0].trim());
+  let r = names.indexOf(n, 1) + 1;
+  if (!r) { sh.appendRow([n]); r = sh.getLastRow(); }
+  sh.getRange(r, 2, 1, 3).setNumberFormat('@');
+  put_(ops, sh, r, 2, text_(arg.job, 10));
+  put_(ops, sh, r, 3, tel);
+  put_(ops, sh, r, 4, text_(arg.memo, 60));
+  return '회원 명단 수정: ' + n;
+}
+
+/** arg: {code} : 회원이 핸드폰 번호를 볼 때 쓰는 명단 비밀번호 */
+function code_(arg) {
+  const code = String(arg.code || '').trim(), p = PropertiesService.getScriptProperties();
+  if (!/^\d{4}$/.test(code)) throw new Error('숫자 4자리여야 합니다.');
+  if (codeHash_('admin', code) === p.getProperty('ADMIN')) throw new Error('총무 비밀번호와 다르게 정해 주세요.');
+  p.setProperty('CLUB', codeHash_('club', code));
+  CacheService.getScriptCache().remove('failsClub');
+  return '명단 비밀번호를 바꿨습니다';
+}
 
 /** 수식으로 해석되지 않게 앞 기호를 떼고 길이를 제한합니다. */
 function text_(s, max) { return String(s == null ? '' : s).trim().replace(/^[=+\-@'\s]+/, '').slice(0, max); }
