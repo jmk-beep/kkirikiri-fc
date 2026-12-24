@@ -31,6 +31,18 @@ const annual = (m) => /연납|완납/.test(m.note.replace(NEXT, '')) || m.c.some
 const isPay = (v) => typeof v === 'number' && v > 0;
 const EXEMPT = (v) => typeof v === 'string' && v !== '' && !/납/.test(v);
 
+/* 2026년 12월 전 입금이 뒷달을 앞달보다 먼저 채웠으면, 같은 달들을 앞달부터 차례로 다시 나눕니다.
+   채운 달과 입금액은 그대로이므로 미납과 합계는 바뀌지 않습니다. */
+const TIDY = 2026;
+function tidy(m, y) {
+  const x = m.x, mine = (c) => c && !c.annual && c.y === y && !paidInOrder(y, c.m);
+  const ks = x.cov.flatMap((c, i) => (mine(c) ? [i] : []));
+  if (y !== TIDY || !ks.some((k, j) => j && x.cov[k].m < x.cov[ks[j - 1]].m)) return;
+  const ms = ks.map((k) => x.cov[k].m).sort((a, b) => a - b);
+  x.dep.forEach((d, t) => { if (d && !paidInOrder(y, t + 1)) d.list = d.list.filter((l) => l[0] !== y); });
+  ks.forEach((k, j) => { x.cov[k] = { y, m: ms[j] }; x.dep[ms[j] - 1].list.push([y, k + 1]); });
+}
+
 const left_ = (m) => /휴면|탈퇴/.test(m.c[11] + m.note);
 /** now: 이번 달 (년*12+월) */
 function settle(years, now) {
@@ -92,6 +104,7 @@ function settle(years, now) {
         each((i) => i > t && !isPay(m.c[i]) && to[i] < 0 && m.c[i] !== '미납');
         d.list.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
       });
+      tidy(m, y.y);
       if (annual(m)) m.c.forEach((c, i) => { if (!x.cov[i] && !isPay(c) && !EXEMPT(c) && !lock.has(i)) x.cov[i] = { y: x.byPrev ? y.y - 1 : y.y, m: x.byPrev ? 12 : 1, annual: true }; });
       const when = m.note.match(/(\d{4})년\s*(\d+)월에?\s*납부/);
       const arr = m.c.flatMap((v, i) => (!x.cov[i] && !EXEMPT(v) && (lock.has(i) || v === '미납' || /\d{4}년/.test(v) || (when && v !== '') || (inOrder(y.y, i + 1) && !left_(m) && !/완료/.test(v))) ? [i] : []));
