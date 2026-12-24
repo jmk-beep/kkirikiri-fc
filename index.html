@@ -1,24 +1,24 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>끼리끼리FC 회비</title><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#0a4a73"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="끼리끼리FC">
+<title>끼리끼리FC 회비</title><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#0a5c36"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="끼리끼리FC">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1a23);--page:light-dark(#fff,#0e1a23);--ink:light-dark(#101d27,#f1f6f9);--mute:light-dark(#475865,#b3c3ce);--line:light-dark(#cdd7de,#314552);--deep:light-dark(#0a4a73,#0b3a59);--bar:light-dark(#1170a8,#58b2e6);--soft:light-dark(#dceefa,#143c54);--softink:light-dark(#0a4a73,#c9e8fb);--due:light-dark(#b33605,#ffa37a);--duebg:light-dark(#c23e08,#c2470f);--ball:#f4ee3b}
+:root{color-scheme:light;--bg:#fff;--page:#fff;--ink:#111;--mute:#4a4f4c;--line:#c9cfcb;--deep:#0a5c36;--bar:#12874f;--soft:#c8efd5;--softink:#06401f;--due:#c40d16;--duebg:#d3141b;--ball:#ffe11a}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
-html,body{margin:0;background:var(--page);color:var(--ink);font:17px/1.5 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--page);color:var(--ink);font:18px/1.5 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere;-webkit-tap-highlight-color:transparent}
 button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
-h1,h2,.num{font-weight:800;line-height:1.25;margin:0;letter-spacing:-.02em}.num{font-variant-numeric:tabular-nums}h2{font-size:22px}p{margin:0}
-.mute{color:var(--mute);font-size:15px}.due{color:var(--due)}
+h1,h2,.num{font-weight:800;line-height:1.25;margin:0;letter-spacing:-.02em}.num{font-variant-numeric:tabular-nums}h2{font-size:24px}p{margin:0}
+.mute{color:var(--mute);font-size:16px}.due{color:var(--due)}
 #app{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
 header{background:var(--deep);color:#fff;padding:calc(12px + env(safe-area-inset-top,0px)) 16px 12px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:2}
 header h1{font-size:21px}header select{background:transparent;color:#fff;border:1px solid #ffffff90;min-height:44px;padding:0 10px;font-weight:700}header option{color:#000}
-.hero{background:var(--deep);color:#fff;padding:10px 16px 22px}.hero .num{font-size:clamp(38px,11.5vw,56px)}
+.hero{padding:20px 16px 20px;border-bottom:1px solid var(--line)}.hero .num{font-size:clamp(42px,13vw,60px)}
 .hero svg{display:block;width:100%;height:90px;margin-top:12px}
 section{padding:24px 16px;border-bottom:1px solid var(--line)}
-.trio{display:grid;grid-template-columns:1fr 1fr;gap:16px}.trio .num{font-size:22px}
+.trio{display:grid;grid-template-columns:1fr 1fr;gap:16px}.trio .num{font-size:clamp(21px,6vw,25px)}
 .h{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}
-.li{display:flex;width:100%;min-height:60px;align-items:center;gap:12px;justify-content:space-between;border:0;border-top:1px solid var(--line);background:none;text-align:start;padding:9px 0;font-size:18px;font-weight:500}
+.li{display:flex;width:100%;min-height:60px;align-items:center;gap:12px;justify-content:space-between;border:0;border-top:1px solid var(--line);background:none;text-align:start;padding:9px 0;font-size:19px;font-weight:700}
 .li>span:first-child{flex:1}.li>b{white-space:nowrap;font-variant-numeric:tabular-nums}.li small{font-weight:400}
 .tag{padding:4px 12px;font-size:16px;border:1px solid var(--line);color:var(--mute);font-weight:500}.tag.paid{background:var(--soft);color:var(--softink);border-color:transparent;font-weight:700}.tag.un{background:var(--duebg);color:#fff;border-color:transparent}
 .btn{min-height:46px;border:1px solid var(--line);background:var(--bg);padding:0 16px;font-weight:700}.pri{background:var(--deep);color:#fff;border-color:var(--deep)}
@@ -28,27 +28,30 @@ section{padding:24px 16px;border-bottom:1px solid var(--line)}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
 #into,#cover,#back{display:grid;grid-template-columns:repeat(6,1fr)}#into .chip,#cover .chip,#back .chip{padding:0}
 nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);z-index:3;padding-bottom:env(safe-area-inset-bottom,0px)}#nav{display:grid;grid-auto-flow:column;grid-auto-columns:1fr}
-nav button{border:0;background:none;min-height:60px;color:var(--mute);font-size:16px;font-weight:500;border-top:4px solid transparent}nav [aria-pressed=true]{color:var(--ink);font-weight:800;border-color:var(--bar)}
+nav button{border:0;background:none;min-height:64px;color:var(--mute);font-size:17px;font-weight:700;border-top:4px solid transparent}nav [aria-pressed=true]{color:var(--deep);font-weight:800;border-color:var(--deep)}
 dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:640px;max-height:92dvh;background:var(--bg);color:var(--ink);overflow:auto}dialog::backdrop{background:#0009}
 dialog form,.dlg{padding:20px 16px calc(20px + env(safe-area-inset-bottom,0px))}
 label,.lb{display:block;font-weight:700;margin-top:14px}
 input,textarea,dialog select{width:100%;min-height:48px;border:1px solid var(--line);background:var(--bg);padding:0 12px;margin-top:4px;border-radius:0;font-size:17px}textarea{padding:10px 12px;min-height:88px;resize:vertical}
 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:14px}
-.cell{border:1px solid var(--line);background:none;min-height:62px;padding:5px 2px;text-align:center;font-size:14px;line-height:1.35}.cell b{display:block;font-size:16px}.cell.paid{background:var(--soft);color:var(--softink);border-color:transparent}.cell.un{background:var(--duebg);color:#fff;border-color:transparent}
+.cell{border:1px solid var(--line);background:none;min-height:66px;padding:5px 2px;text-align:center;font-size:15px;line-height:1.35}.cell b{display:block;font-size:16px}.cell.paid{background:var(--soft);color:var(--softink);border-color:transparent}.cell.un{background:var(--duebg);color:#fff;border-color:transparent}
 .row{display:grid;grid-template-columns:8em 1fr auto;gap:10px;align-items:center;padding:7px 0;font-size:16px}.row i{height:18px;background:var(--bar)}.row b{font-variant-numeric:tabular-nums}
 .shot{display:block;width:100%;border:1px solid var(--line);margin-top:14px}
 #toast{position:fixed;left:16px;right:16px;bottom:calc(76px + env(safe-area-inset-bottom,0px));max-width:608px;margin:auto;background:var(--ink);color:var(--bg);padding:12px 14px;z-index:9;display:flex;gap:12px;align-items:center;justify-content:space-between}#toast button{border:0;background:none;color:inherit;font-weight:700;text-decoration:underline;min-height:44px;white-space:nowrap}
-#gate{min-height:100dvh;background:var(--deep);color:#fff;display:grid;place-content:center;padding:24px}#gate form{width:min(320px,86vw)}#gate h1{font-size:32px;margin-bottom:8px}#gate input{color:#fff;background:transparent;border-color:#ffffff90}#gate .btn{background:var(--ball);color:#0c2233;border:0}
+#gate{min-height:100dvh;background:var(--deep);color:#fff;display:grid;place-content:center;padding:24px}#gate form{width:min(320px,86vw)}#gate h1{font-size:32px;margin-bottom:8px}#gate input{color:#fff;background:transparent;border-color:#ffffff90}#gate .btn{background:var(--ball);color:#111;border:0}
 .err{color:var(--due);min-height:1.5em;margin-top:8px}#gate .err{color:var(--ball)}
 :focus-visible{outline:3px solid var(--bar);outline-offset:1px}
-/* 납부 색: 연납 진파랑, 매달 하늘색, 몰아서 노랑, 미납 주황 */
-:root{--yr:light-dark(#0a4a73,#2b7fb3);--lump:light-dark(#f2dc1f,#e3cb12);--late:light-dark(#fdf6bd,#4a4413);--lateink:light-dark(#5c4d00,#f6e88a);--off:light-dark(#e6ebee,#24343f)}
-.c-yr{background:var(--yr);color:#fff}.c-paid{background:var(--soft);color:var(--softink)}.c-lump{background:var(--lump);color:#1f1a00}.c-back{background:#f59a23;color:#1f1200}.c-late{background:var(--late);color:var(--lateink)}.c-un{background:var(--duebg);color:#fff}.c-off{background:var(--off);color:var(--mute)}.c-no{color:var(--mute)}
+/* 납부 색: 연납 진초록, 그달 연초록, 몰아서 노랑, 작년분 주황, 미납 빨강 */
+:root{--yr:#0a5c36;--lump:#ffd91a;--late:#fff4b0;--lateink:#4a3b00;--off:#e4e7e5}
+.c-yr{background:var(--yr);color:#fff}.c-paid{background:var(--soft);color:var(--softink)}.c-lump{background:var(--lump);color:#1f1a00}.c-back{background:#ff9a1f;color:#1f1200}.c-late{background:var(--late);color:var(--lateink)}.c-un{background:var(--duebg);color:#fff}.c-off{background:var(--off);color:var(--mute)}.c-no{color:var(--mute)}
 .key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:15px;margin:10px 0 14px}.key span{display:flex;align-items:center;gap:6px}.key i{width:20px;height:20px;border:1px solid #0002}
-.gh{display:flex;align-items:baseline;gap:10px;margin:26px 0 4px}.gh h2{font-size:20px}
+.gh{display:flex;align-items:baseline;gap:10px;margin:26px 0 4px}.gh h2{font-size:22px}
+.names{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px;margin-top:8px}.names button{border:0;min-height:56px;padding:6px 8px;font-weight:700;font-size:18px;line-height:1.25}.names small{display:block;font-size:14px;font-weight:500}
+.split{display:flex;height:34px;gap:2px;margin:12px 0}.split i{min-width:4px}
+.now{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.now button{border:0;padding:10px 4px;text-align:center;font-size:16px;font-weight:700}.now b{display:block;font-size:32px;line-height:1.15;font-weight:800}.now .c-no{background:#fff;border:2px solid var(--ink);color:var(--ink)}
 .mrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;width:100%;border:0;border-top:1px solid var(--line);background:none;text-align:start;padding:11px 0;align-items:center}
-.mrow b{font-size:18px}.mrow small{color:var(--mute);font-size:14px;margin-left:8px}.mrow em{font-style:normal;font-weight:700;font-size:15px;padding:3px 10px}.mrow em.c-no{border:1px solid var(--line)}
-.bar12{grid-column:1/-1;display:grid;grid-template-columns:repeat(12,1fr);gap:2px}.bar12 i{font-style:normal;height:24px;font-size:13px;line-height:24px;text-align:center;font-weight:500}.bar12 .c-no{border:1px solid var(--line);line-height:22px}.bar12 .on{outline:2px solid var(--ink);outline-offset:0}
+.mrow b{font-size:20px}.mrow small{color:var(--mute);font-size:16px;margin-left:8px}.mrow em{font-style:normal;font-weight:700;font-size:16px;padding:4px 10px}.mrow em.c-no{border:1px solid var(--line)}
+.bar12{grid-column:1/-1;display:grid;grid-template-columns:repeat(12,1fr);gap:2px}.bar12 i{font-style:normal;height:32px;font-size:15px;line-height:32px;text-align:center;font-weight:700}.bar12 .c-no{border:1px solid var(--line);line-height:30px}.bar12 .on{box-shadow:inset 0 -4px var(--ink)}
 .bar12 .full{grid-column:1/-1;text-align:start;padding-left:10px;font-weight:700}
 .dep{list-style:none;margin:8px 0 0;padding:0}.dep li{display:grid;grid-template-columns:3em 6em 1fr;gap:8px;padding:8px 0;border-top:1px solid var(--line)}.dep .c-lump{padding:0 8px;justify-self:start}
 .cell small{display:block;font-size:13px;line-height:1.25}
@@ -59,19 +62,19 @@ input,textarea,dialog select{width:100%;min-height:48px;border:1px solid var(--l
 header h1{display:flex;align-items:center;gap:9px}header h1 svg{width:28px;height:28px}
 /* PC */
 @media(min-width:1000px){
-.mx .grp th{text-align:start;padding:16px 0 6px;border:0;font-size:19px;height:auto}.mx .grp small{display:inline;font-weight:400;font-size:15px;color:var(--mute);margin-left:8px}.mx small{display:block;font-size:12px;line-height:1.2;font-weight:500;padding-bottom:3px}.mx .full>button{text-align:start;padding-left:14px}.mx td[class^=c-]{font-weight:700}.mx td.c-late,.mx td.c-off,.mx td.c-no{font-weight:500;font-size:14px}
+.mx .grp th{text-align:start;padding:16px 0 6px;border:0;font-size:19px;height:auto}.mx .grp small{display:inline;font-weight:400;font-size:15px;color:var(--mute);margin-left:8px}.mx small{display:block;font-size:13px;line-height:1.2;font-weight:500;padding-bottom:3px}.mx .full>button{text-align:start;padding-left:14px}.mx td[class^=c-]{font-weight:700}.mx td.c-late,.mx td.c-off,.mx td.c-no{font-weight:500;font-size:15px}
 #app{padding:0 0 0 190px}
 nav{inset:0 auto 0 0;width:190px;background:var(--deep);border:0;padding-top:76px}#nav{grid-auto-flow:row;grid-auto-rows:56px}
 nav button{color:#ffffffd0;text-align:start;padding:0 24px;font-size:18px;border-top:0;border-left:6px solid transparent}nav [aria-pressed=true]{color:#fff;border-color:var(--ball);background:#ffffff1c}
 header{padding:14px 32px;background:var(--bg);color:var(--ink);border-bottom:1px solid var(--line)}header h1{font-size:24px}header select{color:inherit;border-color:var(--line);min-width:120px}
 main{max-width:1500px;padding:28px 32px}section{padding:0 0 28px;border:0}
 .g2{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:48px;align-items:start}
-.hero{padding:26px 28px 24px;margin-bottom:28px}.hero .num{font-size:58px}.hero svg{height:170px}
+.hero{padding:0 0 26px;margin-bottom:26px}.hero .num{font-size:66px}.hero svg{height:170px}
 .trio.four{grid-template-columns:repeat(4,auto)}
 .tools{display:flex;gap:16px;align-items:center;flex-wrap:wrap;padding:0 0 14px}.tools input{width:220px;margin:0}
 .mx{border-collapse:collapse;width:100%;table-layout:fixed;font-variant-numeric:tabular-nums}.mx th,.mx td{border:1px solid var(--line);height:40px;padding:0;text-align:center;font-size:16px}
 .mx thead th{position:sticky;top:73px;background:var(--bg);z-index:1}.mx thead button{width:100%;height:42px;border:0;background:none;font-weight:700}.mx thead [aria-pressed=true]{background:var(--deep);color:#fff}
-.mx .nm{width:104px}.mx .tt{width:112px;padding-right:10px;text-align:end;font-weight:700}.mx .nt{width:170px;font-size:14px;padding:0 8px;text-align:start}
+.mx .nm{width:104px}.mx .tt{width:112px;padding-right:10px;text-align:end;font-weight:700}.mx .nt{width:140px;font-size:14px;padding:0 8px;text-align:start}
 .mx td>button,.mx th>button{width:100%;min-height:40px;color:inherit;border:0;background:none;padding:0;font-weight:inherit}.mx td button:hover,.mx tbody th button:hover{outline:2px solid var(--bar);outline-offset:-2px}
 .mx .paid{background:var(--soft);color:var(--softink);font-weight:700}.mx .lab{color:var(--mute);font-size:14px}.mx .un{background:var(--duebg);color:#fff;font-weight:700}
 dialog{margin:auto;width:520px}.note{display:grid;grid-template-columns:360px minmax(0,1fr);gap:40px;align-items:start}.note .shot{max-width:820px;margin:0}
@@ -105,12 +108,12 @@ const months=y=>{let k=0;[...y.members,...y.inc,...y.exp].forEach(r=>r.c.forEach
 
 const line=()=>{const p=D.years.flatMap(y=>{const n=y===D.years.at(-1)?Math.max(1,months(y)):12;return y.bal.slice(0,n)}),mx=Math.max(...p,1),W=320,H=90;
  const pt=p.map((v,i)=>(p.length>1?i/(p.length-1)*W:0).toFixed(1)+' '+(H-4-Math.max(0,v)/mx*(H-12)).toFixed(1)).join('L');
- return`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="월말 잔액 흐름"><path d="M0 ${H}L${pt}L${W} ${H}Z" fill="#ffffff22"/><path d="M${pt}" fill="none" stroke="#f4ee3b" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg><p style="font-size:13px">${D.years[0].y}년 1월부터 월말 잔액</p>`};
+ return`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="월말 잔액 흐름"><path d="M0 ${H}L${pt}L${W} ${H}Z" fill="#dff5e7"/><path d="M${pt}" fill="none" stroke="#0a5c36" stroke-width="3" vector-effect="non-scaling-stroke"/></svg><p class="mute" style="margin-top:4px">${D.years[0].y}년 1월부터 월말 잔액</p>`};
 
 const notice=late=>`[끼리끼리FC 회비 안내]\n${yr}년 미납 회비 확인 부탁드립니다.\n\n${late.map(m=>`${m.n}: ${m.x.unpaid.join(', ')}월 (${won(m.x.unpaid.length*FEE)})`).join('\n')}\n\n이미 입금하셨다면 알려 주세요. 감사합니다.`;
 const memBtn=(m,right,cls,sub)=>`<button class="li" data-m="${m.row}"><span>${esc(m.n)}${sub?`<br><small class="mute">${esc(sub)}</small>`:''}</span><b class="${cls}">${esc(right)}</b></button>`;
 const PC=matchMedia('(min-width:1000px)');
-const TYPES=[['year','연납','1년치를 한 번에'],['mon','매달 납부','그달그달 바로'],['bulk','몰아서 납부','늦은 달을 모아서'],['off','휴면·탈퇴','']];
+const TYPES=[['bulk','몰아서 납부','늦은 달을 모아서'],['mon','매달 납부','그달그달 바로'],['year','연납','1년치를 한 번에'],['off','휴면·탈퇴','']];
 const man=v=>(v/1e4).toLocaleString()+'만';
 /* 한 칸: [글자, 색, 작은 글자] */
 const cellOf=(m,i)=>{const v=m.c[i],c=m.x.cov[i],d=m.x.dep[i],late=c&&!c.annual&&c.y*12+c.m>yr*12+i+1;
@@ -134,25 +137,33 @@ const tot=y=>({fee:sum(y.members.flatMap(m=>m.c)),inc:sum(y.inc.flatMap(m=>m.c))
 const lateOf=y=>y.members.filter(m=>m.x.unpaid.length);
 const ledger=()=>D.ledger.filter(r=>r.y===yr).slice().sort((a,b)=>b.m-a.m||b.d-a.d);
 const cats=y=>y.exp.map(e=>[e.n,sum(e.c)]).filter(e=>e[1]).sort((a,b)=>b[1]-a[1]);
-const heroH=y=>{const t=tot(y);return`<div class="hero"><p>${yr}년 ${t.k}월까지 입력된 잔액</p><p class="num">${won(y.bal[t.k-1])}</p>${line()}</div>`};
+const heroH=y=>{const t=tot(y);return`<div class="hero"><p style="font-weight:700">${yr}년 ${t.k}월까지 입력된 잔액</p><p class="num">${won(y.bal[t.k-1])}</p>${line()}</div>`};
 const statH=y=>{const t=tot(y);return`<section class="trio four"><div>걷은 회비<p class="num">${won(t.fee)}</p></div><div>쓴 돈<p class="num">${won(t.exp)}</p></div><div>회비 외 수입<p class="num">${won(t.inc)}</p></div><div>작년에서 넘어온 돈<p class="num">${won(y.prev)}</p></div></section>`};
+const paidNow=c=>['yr','paid','lump','back','late'].includes(c);
+const nowH=y=>{const l=y.members.filter(m=>m.x.type!=='off').map(m=>cellOf(m,mon-1)[1]).filter(c=>c!=='off'),paid=l.filter(paidNow).length,no=l.filter(c=>c==='no').length;
+return`<section><h2>${mon}월 회비, ${l.length}명 중 ${paid}명 냄</h2><div class="split" aria-hidden="true">${paid?`<i class="c-yr" style="flex:${paid}"></i>`:''}${l.length>paid?`<i style="flex:${l.length-paid};border:2px solid var(--ink)"></i>`:''}</div><div class="now">${[['yr',mon+'월 냄',paid,'all'],['no',mon+'월 미확인',no,'none'],['un','올해 미납',lateOf(y).length,'due']].map(([c,t,n,k])=>`<button class="c-${c}" data-go="${k}"><b>${n}</b>${t}</button>`).join('')}</div></section>`};
 const dueH=y=>{const l=lateOf(y);return`<section><div class="h"><h2>미납 ${l.length}명</h2>${admin()?`<span><button class="btn" data-t="note">공지 만들기</button></span>`:''}</div>${l.map(m=>memBtn(m,won(m.x.unpaid.length*FEE),'due',m.x.unpaid.join(', ')+'월')).join('')||'<p class="mute">미납 표시된 회원이 없습니다.</p>'}</section>`};
 const catH=y=>{const c=cats(y),mx=Math.max(...c.map(e=>e[1]),1);return`<section><h2 style="margin-bottom:10px">어디에 썼나</h2>${c.map(([n,v])=>`<div class="row"><span>${esc(n)}</span><i style="width:${v/mx*100}%"></i><b>${won(v)}</b></div>`).join('')||'<p class="mute">아직 지출이 없습니다.</p>'}</section>`};
 const ledH=n=>{const l=ledger();return`<section><h2 style="margin-bottom:10px">${n?'최근 지출':`지출 내역 ${l.length}건`}</h2>${l.slice(0,n||l.length).map(r=>`<div class="li"><span>${esc(r.t)}<br><small class="mute">${r.m}/${r.d}${r.v?' '+esc(r.v):''}</small></span><b>${won(r.a)}</b></div>`).join('')}</section>`};
 const outBtns=()=>admin()?'<section class="trio"><button class="btn pri" data-a="expense">지출 기록</button><button class="btn" data-a="income">기타 수입 기록</button></section>':'';
-const groups=rows=>TYPES.map(([k,t,d])=>[t,d,rows.filter(m=>m.x.type===k)]).filter(g=>g[2].length);
-const matrix=rows=>`<table class="mx"><thead><tr><th class="nm">회원</th>${M12.map(k=>`<th><button data-mon="${k}" aria-pressed="${k===mon}">${k}월</button></th>`).join('')}<th class="tt">합계</th><th class="nt">비고</th></tr></thead>${groups(rows).map(([t,d,l])=>`<tbody><tr class="grp"><th colspan="15">${t} ${l.length}명<small>${d}</small></th></tr>${l.map(m=>`<tr><th><button data-m="${m.row}">${esc(m.n)}</button></th>${fullYear(m)?`<td class="c-yr full" colspan="12"><button data-m="${m.row}">${esc(yearText(m))}</button></td>`:M12.map((k,i)=>{const[t,c,u]=cellOf(m,i),h=esc(t)+(u?`<small>${esc(u)}</small>`:'');return`<td class="c-${c}">${admin()?`<button data-c="${m.row},${k}" aria-label="${esc(m.n)} ${k}월 ${esc(t+' '+u)}">${h}</button>`:h}</td>`}).join('')}<td class="tt">${sum(m.c)?man(sum(m.c)):'–'}</td><td class="nt">${esc(/^(연납|완납)$/.test(m.note)?'':m.note)}${lateN(m)&&m.x.type==='bulk'?`<small>늦게 낸 달 ${lateN(m)}</small>`:''}</td></tr>`).join('')}</tbody>`).join('')}</table>`;
+const groups=rows=>TYPES.map(([k,t,d])=>[t,d,rows.filter(m=>m.x.type===k),k]).filter(g=>g[2].length);
+const tile=m=>{const d=m.x.dep.findIndex(d=>d&&d.annual&&!d.next),b=d>=0&&m.x.dep[d].list.length;
+return m.x.type==='off'?['off',(m.c[11]+m.note).includes('탈퇴')?'탈퇴':'휴면']:[b?'back':'yr',d<0?(m.x.byPrev?'작년에 냄':'연납'):`${d+1}월 ${man(m.c[d])}`+(b?`, ${depText(m.x.dep[d],yr)[0]}분`:'')]};
+const small=k=>k==='year'||k==='off';
+const names=l=>`<div class="names">${l.map(m=>{const[c,t]=tile(m);return`<button class="c-${c}" data-m="${m.row}">${esc(m.n)}<small>${esc(t)}</small></button>`}).join('')}</div>`;
+const tiles=rows=>groups(rows).filter(g=>small(g[3])).map(([t,d,l])=>`<div class="gh"><h2>${t} ${l.length}명</h2><span class="mute">${d}</span></div>${names(l)}`).join('');
+const matrix=rows=>`<table class="mx"><thead><tr><th class="nm">회원</th>${M12.map(k=>`<th><button data-mon="${k}" aria-pressed="${k===mon}">${k}월</button></th>`).join('')}<th class="tt">합계</th><th class="nt">비고</th></tr></thead>${groups(rows).filter(g=>!small(g[3])).map(([t,d,l])=>`<tbody><tr class="grp"><th colspan="15">${t} ${l.length}명<small>${d}</small></th></tr>${l.map(m=>`<tr><th><button data-m="${m.row}">${esc(m.n)}</button></th>${fullYear(m)?`<td class="c-yr full" colspan="12"><button data-m="${m.row}">${esc(yearText(m))}</button></td>`:M12.map((k,i)=>{const[t,c,u]=cellOf(m,i),h=esc(t)+(u?`<small>${esc(u)}</small>`:'');return`<td class="c-${c}">${admin()?`<button data-c="${m.row},${k}" aria-label="${esc(m.n)} ${k}월 ${esc(t+' '+u)}">${h}</button>`:h}</td>`}).join('')}<td class="tt">${sum(m.c)?man(sum(m.c)):'–'}</td><td class="nt">${esc(/^(연납|완납)$/.test(m.note)?'':m.note)}${lateN(m)&&m.x.type==='bulk'?`<small>늦게 낸 달 ${lateN(m)}</small>`:''}</td></tr>`).join('')}</tbody>`).join('')}</table>`;
 const mrow=m=>{const[t,c]=cellOf(m,mon-1);return`<button class="mrow" data-m="${m.row}"><span><b>${esc(m.n)}</b><small>${m.x.unpaid.length?`미납 ${m.x.unpaid.join(', ')}월`:m.x.type==='bulk'?`늦게 낸 달 ${lateN(m)}`:''}</small></span><em class="c-${c}">${esc(t==='–'?'미확인':t)}</em><span class="bar12">${fullYear(m)?`<i class="full c-yr">${esc(yearText(m))}</i>`:M12.map((k,i)=>`<i class="c-${cellOf(m,i)[1]} ${k===mon?'on':''}">${k}</i>`).join('')}</span></button>`};
 
 const pages={
-home(){const y=Y();return PC.matches?`<div class="g2"><div>${heroH(y)+statH(y)+catH(y)}</div><div>${dueH(y)+ledH(6)}</div></div>`:heroH(y)+statH(y)+dueH(y)},
+home(){const y=Y();return PC.matches?`<div class="g2"><div>${heroH(y)+statH(y)+nowH(y)}</div><div>${dueH(y)+ledH(4)}</div></div>`:heroH(y)+nowH(y)+dueH(y)+statH(y)},
 pay(){const y=Y(),blank=m=>cellOf(m,mon-1)[1]==='no',is={all:()=>true,due:m=>m.x.unpaid.length>0,none:blank},ok=m=>(is[filt]||(m=>m.x.type===filt))(m);
 const n=k=>y.members.filter(m=>(is[k]||(m=>m.x.type===k))(m)).length,rows=y.members.filter(m=>ok(m)&&m.n.includes(find));
-const chip=`<div class="chips">${[['all','전체'],...TYPES.slice(0,3),['due','미납'],['none',mon+'월 미확인']].map(([k,t])=>`<button class="chip" data-f="${k}" aria-pressed="${k===filt}">${t} ${n(k)}</button>`).join('')}</div>`;
+const chip=`<div class="chips">${[['all','전체'],['due','미납'],...TYPES.slice(0,3),['none',mon+'월 미확인']].map(([k,t])=>`<button class="chip" data-f="${k}" aria-pressed="${k===filt}">${t} ${n(k)}</button>`).join('')}</div>`;
 const fi=`<input id="find" type="search" placeholder="이름 검색" aria-label="이름 검색" value="${esc(find)}">`,none='<p class="mute" style="padding:16px 0">해당하는 회원이 없습니다.</p>';
-if(PC.matches)return`<div class="tools">${chip}${fi}${admin()?'<button class="btn" data-a="member">회원 추가</button>':''}</div>${keyH()}<div id="rows">${rows.length?matrix(rows):none}</div><p class="mute" style="margin-top:12px">3만원을 한 달분으로 보고, 시트의 표시와 비고에 맞춰 어느 달 회비인지 계산한 결과입니다.${admin()?' 이름을 누르면 입금 기록, 칸을 누르면 수정할 수 있습니다.':''}</p>`;
+if(PC.matches)return`<div class="tools">${chip}${fi}${admin()?'<button class="btn" data-a="member">회원 추가</button>':''}</div>${keyH()}<div id="rows">${rows.length?(rows.some(m=>!small(m.x.type))?matrix(rows):'')+tiles(rows):none}</div><p class="mute" style="margin-top:12px">3만원을 한 달분으로 보고, 시트의 표시와 비고에 맞춰 어느 달 회비인지 계산한 결과입니다.${admin()?' 이름을 누르면 입금 기록, 칸을 누르면 수정할 수 있습니다.':''}</p>`;
 return`<div class="strip" id="ms">${M12.map(k=>`<button class="chip" data-mon="${k}" aria-pressed="${k===mon}">${k}월</button>`).join('')}</div>
-<section style="padding-top:4px">${chip}${fi}${keyH()}<div id="rows">${groups(rows).map(([t,d,l])=>`<div class="gh"><h2>${t} ${l.length}명</h2><span class="mute">${d}</span></div>${l.map(mrow).join('')}`).join('')||none}</div>
+<section style="padding-top:4px">${chip}${fi}${keyH()}<div id="rows">${groups(rows).map(([t,d,l,k])=>`<div class="gh"><h2>${t} ${l.length}명</h2><span class="mute">${d}</span></div>${small(k)?names(l):l.map(mrow).join('')}`).join('')||none}</div>
 ${admin()?'<button class="btn wide" data-a="member">회원 추가</button>':''}</section>`},
 out(){const y=Y();return PC.matches?`<div class="g2"><div>${ledH()}</div><div>${outBtns()+catH(y)}</div></div>`:outBtns()+catH(y)+ledH()},
 note(){return`<section class="note"><div><h2>카톡 공지 이미지</h2><div class="chips">${[['sum','요약 공지'],['tab','전체 납부표']].map(([k,t])=>`<button class="chip" data-k="${k}" aria-pressed="${k===kind}">${t}</button>`).join('')}</div>
@@ -228,7 +239,7 @@ logout(){store.set('');tab='home';boot()},viewer(){store.set('');boot()},login()
 /* 공지 이미지: 화면 캡처 대신 캔버스에 직접 그립니다. 항상 밝은 색입니다. */
 let pt,pn=0;
 const board=()=>{const y=Y(),t=tot(y),late=lateOf(y),tab=kind==='tab',W=tab?1500:1080,P=56,c=document.createElement('canvas');c.width=W;c.height=6000;
-const g=c.getContext('2d'),INK='#101d27',MUTE='#475865',DEEP='#0a4a73',SOFT='#dceefa',DUE='#c23e08',LINE='#cdd7de';
+const g=c.getContext('2d'),INK='#111',MUTE='#4a4f4c',DEEP='#0a5c36',SOFT='#c8efd5',DUE='#d3141b',LINE='#c9cfcb';
 const F=(s,w=700)=>g.font=`${w} ${s}px "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif`;
 const T=(s,x,yy,col=INK,al='left')=>{g.fillStyle=col;g.textAlign=al;g.fillText(String(s),x,yy)};
 const box=(x,yy,w,h,col)=>{g.fillStyle=col;g.fillRect(x,yy,w,h)};
@@ -238,10 +249,12 @@ g.textBaseline='middle';box(0,0,W,6000,'#fff');let v;
 if(tab){box(0,0,W,150,DEEP);F(50,800);T(`끼리끼리FC ${yr}년 회비 납부표`,P,58,'#fff');F(28,500);T(`${t.k}월까지 입력 기준`,P,112,'#fff');F(28,500);T('잔액',W-P,42,'#fff','right');F(48,800);T(won(y.bal[t.k-1]),W-P,96,'#fff','right');
  const off=m=>m.x.type==='off',on=y.members.filter(m=>m.x.type!=='off'),X=P,NW=150,TW=122,CW=(W-P*2-NW-TW)/12,H=60;v=180;
 
- const COL={yr:[DEEP,'#fff'],paid:[SOFT,DEEP],lump:['#f2dc1f','#1f1a00'],late:['#fdf6bd','#5c4d00'],back:['#f59a23','#1f1200'],un:[DUE,'#fff'],off:['#e6ebee',MUTE],no:['',MUTE]};
+ const COL={yr:[DEEP,'#fff'],paid:[SOFT,'#06401f'],lump:['#ffd91a','#1f1a00'],late:['#fff4b0','#4a3b00'],back:['#ff9a1f','#1f1200'],un:[DUE,'#fff'],off:['#e4e7e5',MUTE],no:['',MUTE]};
  let kx=P;KEY.forEach(([k,n])=>{box(kx,v,28,28,COL[k][0]);F(24,500);T(n,kx+38,v+15);kx+=38+g.measureText(n).width+30});v+=48;
  F(25,700);T('회원',X+12,v+H/2);M12.forEach((k,i)=>T(k+'월',X+NW+CW*(i+.5),v+H/2,INK,'center'));T('합계',W-P-10,v+H/2,INK,'right');v+=H;box(X,v-2,W-P*2,3,INK);
- groups(on).forEach(([t2,d,l])=>{v+=14;F(29,800);T(`${t2} ${l.length}명`,X+12,v+24);const gw=g.measureText(`${t2} ${l.length}명`).width;F(23,500);T(d,X+28+gw,v+25,MUTE);v+=50;box(X,v,W-P*2,1,LINE);
+ groups(on).forEach(([t2,d,l,gk])=>{v+=14;F(29,800);T(`${t2} ${l.length}명`,X+12,v+24);const gw=g.measureText(`${t2} ${l.length}명`).width;F(23,500);T(d,X+28+gw,v+25,MUTE);v+=50;
+ if(small(gk)){const N=5,bw=(W-P*2-8*(N-1))/N,bh=78;l.forEach((m,i)=>{const[c,u]=tile(m),x=P+(i%N)*(bw+8),yy=v+Math.floor(i/N)*(bh+8);box(x,yy,bw,bh,COL[c][0]);F(29,800);T(fit(m.n,bw-20),x+bw/2,yy+28,COL[c][1],'center');F(21,500);T(fit(u,bw-12),x+bw/2,yy+58,COL[c][1],'center')});v+=Math.ceil(l.length/N)*(bh+8)+6;return}
+ box(X,v,W-P*2,1,LINE);
  l.forEach(m=>{F(27,700);T(fit(m.n,NW-16),X+12,v+H/2);
  if(fullYear(m)){box(X+NW+1,v+2,CW*12-2,H-3,DEEP);F(25,700);T(fit(yearText(m),CW*12-40),X+NW+20,v+H/2,'#fff')}
  else M12.forEach((k,i)=>{const[s,c,u]=cellOf(m,i),[bg,fg]=COL[c],x=X+NW+CW*(i+.5);if(bg)box(X+NW+CW*i+1,v+2,CW-2,H-3,bg);const two=(c==='lump'||c==='back')&&u;F(s.length>3?20:26,c==='late'||c==='off'?500:700);T(fit(s,CW-6),x,v+H/2-(two?11:0),fg,'center');if(two){let z=18;F(z,500);while(g.measureText(u).width>CW-6&&z>13)F(--z,500);T(fit(u,CW-4),x,v+H/2+16,fg,'center')}});
@@ -253,7 +266,7 @@ if(tab){box(0,0,W,150,DEEP);F(50,800);T(`끼리끼리FC ${yr}년 회비 납부�
  F(44,800);T(late.length?`미납 ${late.length}명`:'미납 없음',P,v,late.length?DUE:INK);if(late.length){F(36,800);T('합계 '+won(late.reduce((a,m)=>a+m.x.unpaid.length,0)*FEE),W-P,v,DUE,'right')}v+=42;
  late.forEach(m=>{F(38,700);T(fit(m.n,200),P,v+34);F(34,500);T(fit(m.x.unpaid.join(', ')+'월',430),P+220,v+34,MUTE);F(38,800);T(won(m.x.unpaid.length*FEE),W-P,v+34,INK,'right');v+=68;box(P,v,W-P*2,1,LINE)});
  const l=ledger().slice(0,5);if(l.length){v+=58;F(38,800);T('최근 지출',P,v);v+=36;l.forEach(r=>{F(31,500);T(`${r.m}/${r.d}`,P,v+28,MUTE);T(fit(r.t,520),P+120,v+28);F(33,700);T(won(r.a),W-P,v+28,INK,'right');v+=56})}v+=10}
-if(memo.trim()){F(tab?28:35,700);const L=tab?42:52,l=wrap(memo.trim(),W-P*2-56);v+=18;box(P,v,W-P*2,l.length*L+40,'#fbf7b4');l.forEach((s,i)=>T(s,P+28,v+20+L*(i+.5)));v+=l.length*L+40}
+if(memo.trim()){F(tab?28:35,700);const L=tab?42:52,l=wrap(memo.trim(),W-P*2-56);v+=18;box(P,v,W-P*2,l.length*L+40,'#fff4b0');l.forEach((s,i)=>T(s,P+28,v+20+L*(i+.5)));v+=l.length*L+40}
 v+=44;const o=document.createElement('canvas');o.width=W;o.height=Math.ceil(v);o.getContext('2d').drawImage(c,0,0);return o};
 const paint=async()=>{const id=++pn,txt=JSON.stringify(Y())+JSON.stringify(ledger().slice(0,5))+memo+'끼리끼리FC년회비공지납부표잔액합계최근지출휴면탈퇴미납걷은외수입쓴돈입력기준까지명없음원만연매달몰아서그바로늦은낸나중에부상출장등작미리선함께냄확인은분년내시트표시1년치를한번에모아';
 await Promise.race([Promise.all([500,700,800].map(w=>document.fonts.load(`${w} 30px "Noto Sans KR"`,txt))),new Promise(r=>setTimeout(r,5000))]).catch(()=>{});
@@ -263,7 +276,7 @@ Object.assign(acts,{save(){if(!blob)return toast('이미지를 만드는 중입�
 async copyimg(){try{await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);toast('복사했습니다. 카톡 대화창에 붙여 넣으세요')}catch{toast('이 브라우저에서는 복사가 막혀 있습니다. 이미지 저장을 눌러 주세요')}}});
 
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
-if('x'in d)dlg.close();else if(d.undo){$('toast').hidden=true;send('undo',{id:d.undo})}else if(d.t){tab=d.t;scrollTo(0,0);render()}else if(d.mon){mon=+d.mon;render()}else if(d.f){filt=d.f;render()}else if(d.m)member(+d.m);else if(d.c){const[r,k]=d.c.split(',').map(Number);cellForm(Y().members.find(x=>x.row===r),k)}else if(d.k){kind=d.k;render()}else if(d.a)acts[d.a](b);else if(d.v&&dlg.contains(b))dlg.onclickChips(b.parentNode.id,+d.v)});
+if('x'in d)dlg.close();else if(d.undo){$('toast').hidden=true;send('undo',{id:d.undo})}else if(d.t){tab=d.t;scrollTo(0,0);render()}else if(d.mon){mon=+d.mon;render()}else if(d.f){filt=d.f;render()}else if(d.m)member(+d.m);else if(d.c){const[r,k]=d.c.split(',').map(Number);cellForm(Y().members.find(x=>x.row===r),k)}else if(d.k){kind=d.k;render()}else if(d.go){filt=d.go;tab='pay';scrollTo(0,0);render()}else if(d.a)acts[d.a](b);else if(d.v&&dlg.contains(b))dlg.onclickChips(b.parentNode.id,+d.v)});
 document.addEventListener('input',e=>{if(e.target.id==='find'){find=e.target.value.trim();const t=document.createElement('div');t.innerHTML=pages.pay();$('rows').replaceWith(t.querySelector('#rows'))}
 if(e.target.id==='memo'){memo=e.target.value;try{localStorage.setItem('kkmemo',memo)}catch{}clearTimeout(pt);pt=setTimeout(paint,400)}
 if(e.target.id==='amt'){const n=amt();e.target.value=n?n.toLocaleString():''}});
