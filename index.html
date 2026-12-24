@@ -69,6 +69,9 @@ section,.hero{margin:12px;padding:20px 18px;background:#fff;border:0;border-radi
 .mons{display:flex;flex-wrap:wrap;gap:5px}.mons i{font-style:normal;font-weight:700;font-size:16px;background:var(--duebg);color:#7d1623;border-radius:99px;padding:3px 8px}.pb{border:0;border-radius:99px;background:var(--deep);color:#fff;font-weight:700;font-size:16px;min-height:44px;padding:0 18px}
 .bts{display:grid;grid-template-columns:repeat(auto-fill,minmax(152px,1fr));gap:8px;margin-top:10px}.bt{display:flex;align-items:center;background:#fdf3d3;border-radius:18px;padding:6px 8px 6px 14px}.bt button:first-child{flex:1;min-width:0;border:0;background:none;text-align:start;padding:4px 0;font-weight:700;font-size:18px;line-height:1.3}.bt .pb{padding:0 12px;font-size:15px}.bt small{font-size:13px}
 .names{grid-template-columns:repeat(auto-fill,minmax(88px,1fr))}.names button{min-height:46px}.tools{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;margin:14px 12px 0}.tools input{margin:0;order:3;flex-basis:100%}.tools .btn{min-height:44px;padding:0 14px;border-radius:99px;background:none;text-decoration:underline;text-underline-offset:4px}.foot{margin:4px 20px 24px}.mrow small .due{font-weight:700}.mrow small{margin:0;text-align:end}
+.job{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:99px;background:#fff;color:var(--deep);font-size:13px;font-weight:700;vertical-align:middle;line-height:1.5}.who .job,.mrow .job,.mx .job,dialog h2 .job{background:var(--soft)}
+.names .job{display:block;width:fit-content;margin:2px auto 0}
+.jobs{margin:6px 0 0}.jobs div{display:flex;gap:14px;padding:9px 0;border-top:1px solid var(--line)}.jobs div:first-child{border-top:0}.jobs dt{width:4em;color:var(--mute)}.jobs dd{margin:0;flex:1;font-weight:700}
 .fill{margin:8px 0;padding:10px 14px;border-radius:14px;background:var(--lump);color:#4a3900;font-weight:700}.fill:empty{display:none}
 section.plain{background:none;box-shadow:none;padding:4px}
 .strip{padding:14px 14px 4px}.li,.mrow{border-radius:0}section .li:first-of-type,.gh+.mrow{border-top:0}
@@ -134,7 +137,15 @@ const line=()=>{const p=D.years.flatMap(y=>{const n=y===D.years.at(-1)?Math.max(
 
 const notice=late=>`[끼리끼리FC 회비 안내]\n${yr}년 미납 회비 확인 부탁드립니다.\n\n${late.map(m=>`${m.n}: ${m.x.unpaid.join(', ')}월 (${won(m.x.unpaid.length*FEE)})`).join('\n')}\n\n이미 입금하셨다면 알려 주세요. 감사합니다.`;
 const PC=matchMedia('(min-width:1000px)');
-const TYPES=[['bulk','몰아서 납부','늦은 달을 모아서'],['mon','매달 납부','늦게 낸 달 없음'],['year','연납','1년치를 한 번에'],['off','휴면·탈퇴','']];
+/* 직책은 비고에 "회장 / 연납"처럼 적어 둡니다. 불러올 때 비고에서 떼어 m.job에 넣고, 저장할 때 다시 붙입니다. */
+const JOBS=['회장','총무','운영진'];
+const splitJob=m=>{m.raw=m.note;const p=m.note.split('/').map(x=>x.trim());m.job=p.find(x=>JOBS.includes(x))||'';if(m.job)m.note=p.filter(x=>x&&!JOBS.includes(x)).join(' / ')};
+/* 가장 최근에 직책을 적은 연도의 기록. 새 연도로 넘어가도 이어집니다. */
+const jobRec=n=>{for(const y of[...D.years].reverse()){const m=y.members.find(m=>m.n===n&&m.job);if(m)return{y:y.y,m}}return null};
+const jobOf=m=>{const r=jobRec(m.n);return r?r.m.job:''};
+const badge=m=>{const j=jobOf(m);return j?`<span class="job">${j}</span>`:''};
+const jobH=()=>{const cur=D.years.at(-1).members,g=JOBS.map(j=>[j,cur.filter(m=>m.x.type!=='off'&&jobOf(m)===j)]).filter(x=>x[1].length);
+return g.length?`<section><h2>운영진</h2><dl class="jobs">${g.map(([j,l])=>`<div><dt>${j}</dt><dd>${l.map(m=>esc(m.n)).join(', ')}</dd></div>`).join('')}</dl></section>`:''};
 const man=v=>(v/1e4).toLocaleString()+'만';
 /* 한 칸: [글자, 색, 작은 글자, 입금은 있지만 그달 회비는 미납] */
 const cellOf=(m,i)=>{const v=m.c[i],c=m.x.cov[i],d=m.x.dep[i],late=c&&!c.annual&&c.y*12+c.m>yr*12+i+1;
@@ -191,24 +202,24 @@ const stat=rows=>{const on=rows.filter(m=>m.x.type!=='off'),u=m=>m.x.unpaid,old=
 return{old:on.filter(old).sort((a,b)=>u(b).length-u(a).length),now:on.filter(m=>u(m).length&&!old(m)),ok:on.filter(m=>!u(m).length),off:rows.filter(m=>m.x.type==='off')}};
 const dueOf=l=>l.reduce((a,m)=>a+m.x.unpaid.length,0)*FEE;
 const payBtn=m=>admin()?`<button class="pb" data-p="${m.row}" aria-label="${esc(m.n)} 입금 기록">입금</button>`:'';
-const oldH=l=>l.length?`<section><div class="h"><h2>회비가 밀린 회원 ${l.length}명</h2><b class="due">${won(dueOf(l))}</b></div>${l.map(m=>`<div class="ow"><button class="who" data-m="${m.row}"><b>${esc(m.n)}</b><small>${esc(lastPay(m))}</small></button><span class="mons">${m.x.unpaid.map(k=>`<i>${k}월</i>`).join('')}</span><b class="due">${won(m.x.unpaid.length*FEE)}</b>${payBtn(m)}</div>`).join('')}</section>`:'';
-const nowOnly=l=>l.length?`<section><div class="h"><h2>${mon}월분만 남은 회원 ${l.length}명</h2><b class="mute">각 ${won(FEE)}</b></div><div class="bts">${l.map(m=>`<div class="bt"><button data-m="${m.row}">${esc(m.n)}<small>${esc(lastPay(m))}</small></button>${payBtn(m)}</div>`).join('')}</div></section>`:'';
+const oldH=l=>l.length?`<section><div class="h"><h2>회비가 밀린 회원 ${l.length}명</h2><b class="due">${won(dueOf(l))}</b></div>${l.map(m=>`<div class="ow"><button class="who" data-m="${m.row}"><b>${esc(m.n)}${badge(m)}</b><small>${esc(lastPay(m))}</small></button><span class="mons">${m.x.unpaid.map(k=>`<i>${k}월</i>`).join('')}</span><b class="due">${won(m.x.unpaid.length*FEE)}</b>${payBtn(m)}</div>`).join('')}</section>`:'';
+const nowOnly=l=>l.length?`<section><div class="h"><h2>${mon}월분만 남은 회원 ${l.length}명</h2><b class="mute">각 ${won(FEE)}</b></div><div class="bts">${l.map(m=>`<div class="bt"><button data-m="${m.row}">${esc(m.n)}${badge(m)}<small>${esc(lastPay(m))}</small></button>${payBtn(m)}</div>`).join('')}</div></section>`:'';
 const tileC=m=>hasNext(m)?'next':m.x.type==='year'?'yr':'paid';
-const names=l=>`<div class="names">${l.map(m=>`<button class="c-${m.x.type==='off'?'off':tileC(m)}" data-m="${m.row}">${esc(m.n)}</button>`).join('')}</div>`;
+const names=l=>`<div class="names">${l.map(m=>`<button class="c-${m.x.type==='off'?'off':tileC(m)}" data-m="${m.row}">${esc(m.n)}${badge(m)}</button>`).join('')}</div>`;
 const okH=({ok,off})=>{const g=[['연납',ok.filter(m=>m.x.type==='year')],['월납',ok.filter(m=>m.x.type!=='year')]].filter(x=>x[1].length);
 return(ok.length?`<section><h2>${mon}월까지 다 낸 회원 ${ok.length}명</h2>${g.map(([t,l])=>`<p class="lb">${t} ${l.length}명${t==='연납'&&l.some(hasNext)?` <span class="pill c-next">${yr+1}년 연납까지 냄</span>`:''}</p>${names(l)}`).join('')}</section>`:'')+(off.length?`<section><h2>쉬거나 탈퇴한 회원 ${off.length}명</h2>${names(off)}</section>`:'')};
-const byType=rows=>TYPES.slice(0,2).map(([k,t,d])=>[t,d,rows.filter(m=>m.x.type===k)]).filter(g=>g[2].length);
+const monthly=rows=>rows.filter(m=>m.x.type==='bulk'||m.x.type==='mon');
 const memo2=m=>[backText(m),noteFor(m,[])].filter(Boolean).map(esc).join('<br>');
-const matrix=rows=>`<table class="mx"><thead><tr><th class="nm">회원</th>${M12.map(k=>`<th class="${k===mon?'cur':''}">${k}월</th>`).join('')}<th class="tt">합계</th><th class="nt">참고</th></tr></thead>${byType(rows).map(([t,d,l])=>`<tbody><tr class="grp"><th colspan="15">${t} ${l.length}명<small>${d}</small></th></tr>${l.map(m=>`<tr><th><button data-m="${m.row}">${esc(m.n)}</button></th>${runs(m).map(([i,n,c,t])=>`<td class="c-${c}" colspan="${n}">${admin()?`<button ${n>1?`data-m="${m.row}"`:`data-c="${m.row},${i+1}"`} aria-label="${esc(m.n)} ${i+1}월 ${esc(t==='✓'?'냄':t)}">${tx(t)}</button>`:tx(t)}</td>`).join('')}<td class="tt">${sum(m.c)?man(sum(m.c)):'–'}</td><td class="nt">${memo2(m)}</td></tr>`).join('')}</tbody>`).join('')}</table>`;
-const mrow=m=>`<button class="mrow" data-m="${m.row}"><b>${esc(m.n)}</b><small>${m.x.unpaid.length?`<span class="due">미납 ${m.x.unpaid.join(', ')}월</span>`:'다 냄'}</small><span class="bar12">${M12.map((k,i)=>`<i class="c-${mst(m,i)[0]} ${k===mon?'on':''}">${k}</i>`).join('')}</span></button>`;
+const matrix=rows=>`<table class="mx"><thead><tr><th class="nm">회원</th>${M12.map(k=>`<th class="${k===mon?'cur':''}">${k}월</th>`).join('')}<th class="tt">합계</th><th class="nt">참고</th></tr></thead><tbody>${monthly(rows).map(m=>`<tr><th><button data-m="${m.row}">${esc(m.n)}${badge(m)}</button></th>${runs(m).map(([i,n,c,t])=>`<td class="c-${c}" colspan="${n}">${admin()?`<button ${n>1?`data-m="${m.row}"`:`data-c="${m.row},${i+1}"`} aria-label="${esc(m.n)} ${i+1}월 ${esc(t==='✓'?'냄':t)}">${tx(t)}</button>`:tx(t)}</td>`).join('')}<td class="tt">${sum(m.c)?man(sum(m.c)):'–'}</td><td class="nt">${memo2(m)}</td></tr>`).join('')}</tbody></table>`;
+const mrow=m=>`<button class="mrow" data-m="${m.row}"><b>${esc(m.n)}${badge(m)}</b><small>${m.x.unpaid.length?`<span class="due">미납 ${m.x.unpaid.join(', ')}월</span>`:'다 냄'}</small><span class="bar12">${M12.map((k,i)=>`<i class="c-${mst(m,i)[0]} ${k===mon?'on':''}">${k}</i>`).join('')}</span></button>`;
 
 const pages={
-home(){const y=Y();return PC.matches?`<div class="g2"><div>${heroH(y)+statH(y)+nowH(y)}</div><div>${dueH(y)+ledH(4)}</div></div>`:heroH(y)+nowH(y)+dueH(y)+statH(y)},
+home(){const y=Y();return PC.matches?`<div class="g2"><div>${heroH(y)+statH(y)+nowH(y)}</div><div>${dueH(y)+ledH(4)+jobH()}</div></div>`:heroH(y)+nowH(y)+dueH(y)+statH(y)+jobH()},
 pay(){const y=Y();if(sub==='etc')return segH(y)+etcH(y);const rows=y.members.filter(m=>m.n.includes(find)),g=stat(rows);
 const tools=`<div class="tools"><div class="chips">${[['now','한눈에 보기'],['tab','월별 표']].map(([k,t])=>`<button class="chip" data-w="${k}" aria-pressed="${k===vw}">${t}</button>`).join('')}</div><input id="find" type="search" placeholder="이름 검색" aria-label="이름 검색" value="${esc(find)}">${admin()?'<button class="btn" data-a="member">회원 추가</button>':''}</div>`;
 let h;if(!rows.length)h='<section><p class="mute">해당하는 회원이 없습니다.</p></section>';
 else if(vw==='now'){const a=oldH(g.old),b=nowOnly(g.now);h=(PC.matches&&a&&b?`<div class="g2"><div>${a}</div><div>${b}</div></div>`:a+b)+okH(g)}
-else{const t=byType(rows),yl=rows.filter(m=>m.x.type==='year');h=(t.length?`<section>${keyH()}${PC.matches?matrix(rows):t.map(([t,d,l])=>`<div class="gh"><h2>${t} ${l.length}명</h2><span class="mute">${d}</span></div>${l.map(mrow).join('')}`).join('')}</section>`:'')
+else{const ml=monthly(rows),yl=rows.filter(m=>m.x.type==='year');h=(ml.length?`<section><h2>월납 ${ml.length}명</h2>${keyH()}${PC.matches?matrix(rows):ml.map(mrow).join('')}</section>`:'')
 +(yl.length?`<section><h2>연납 ${yl.length}명</h2><p class="mute">1년치를 한 번에 냈습니다.</p>${names(yl)}</section>`:'')+(g.off.length?`<section><h2>쉬거나 탈퇴한 회원 ${g.off.length}명</h2>${names(g.off)}</section>`:'')}
 return segH(y)+tools+`<div id="rows">${h}</div><p class="mute foot">회비는 3만원을 한 달분으로 보고, 가장 오래 밀린 달부터 채웁니다. 이름을 누르면 입금 내역이 나옵니다.</p>`},
 out(){const y=Y();return PC.matches?`<div class="g2"><div>${ledH()}</div><div>${outTop(y)+catH(y)}</div></div>`:outTop(y)+catH(y)+ledH()},
@@ -224,14 +235,15 @@ ${admin()?`<a class="btn wide" style="display:grid;place-content:center;text-dec
 const render=()=>{$('ys').innerHTML=D.years.map(y=>`<option ${y.y===yr?'selected':''} value="${y.y}">${y.y}년</option>`).join('');
 $('nav').innerHTML=[['home','홈'],['pay','수입'],['out','지출'],...(admin()?[['note','공지']]:[]),['more','더보기']].map(([k,t])=>`<button data-t="${k}" aria-pressed="${k===tab}">${t}</button>`).join('');
 if(tab==='note'&&!admin())tab='home';view.innerHTML=pages[tab]();if(tab==='note')paint();};
-const take=d=>{D=d;if(!D.years.length)throw new Error('연도 시트(예: 2026)를 찾지 못했습니다.');settle(D.years,TY*12+TM);
+const take=d=>{D=d;if(!D.years.length)throw new Error('연도 시트(예: 2026)를 찾지 못했습니다.');D.years.forEach(y=>y.members.forEach(splitJob));settle(D.years,TY*12+TM);
 if(!Y()){yr=(D.years.find(y=>y.y===TY)||D.years.at(-1)).y}if(!mon)mon=yr===TY?TM:yr>TY?1:12;
 $('gate').hidden=true;$('app').hidden=false;render()};
 let tt;const toast=(t,undo)=>{clearTimeout(tt);$('toast').innerHTML=`<span>${esc(t)}</span>${undo?`<button data-undo="${esc(undo)}">되돌리기</button>`:''}`;$('toast').hidden=false;tt=setTimeout(()=>$('toast').hidden=true,undo?12000:4000)};
 const gate=(m,e)=>{$('app').hidden=true;$('gate').hidden=false;$('gate').className='';$('gm').textContent=m;$('gi').hidden=false;$('ge').textContent=e||''};
 const fail=e=>{if(e.message.includes('LOGIN')){store.set('');if(dlg.open)dlg.close();gate('총무 로그인이 끝났습니다. 다시 로그인해 주세요.');return true}};
 const boot=async()=>{$('app').hidden=true;$('gate').hidden=false;$('gate').className='busy';$('gi').hidden=true;$('ge').textContent='';$('gm').textContent='불러오는 중…';try{take(await call('api',store.get()||'','load'))}catch(e){if(!fail(e))gate('불러오지 못했습니다.',e.message)}};
-const send=async(action,arg,btn)=>{const er=dlg.querySelector('.err');if(btn){btn.disabled=true}if(er)er.textContent='저장하는 중…';
+const send=async(action,arg,btn)=>{if(action==='cells'&&arg.note){const z=D.years.find(y=>y.y===arg.y).members.find(z=>z.row===arg.row);arg.note={old:z.raw,v:[arg.job??z.job,arg.note.v].filter(Boolean).join(' / ')}}
+const er=dlg.querySelector('.err');if(btn){btn.disabled=true}if(er)er.textContent='저장하는 중…';
 try{const r=await call('api',store.get()||'',action,arg);if(dlg.open)dlg.close();take(r.data);toast(action==='undo'||action==='year'?r.text:'시트에 저장했습니다',r.undo)}
 catch(e){if(!fail(e)){if(er&&dlg.open)er.textContent=e.message;else toast(e.message)}}finally{if(btn)btn.disabled=false}};
 const open=h=>{dlg.innerHTML=h;if(!dlg.open)dlg.showModal();dlg.scrollTop=0};
@@ -242,11 +254,12 @@ const chips=(id,list,on)=>`<div class="chips" id="${id}">${list.map(v=>`<button 
 
 /* 회원 상세와 입력 */
 const member=row=>{const m=Y().members.find(x=>x.row===row);if(!m)return;
-open(`<div class="dlg"><h2>${esc(m.n)}</h2><p class="mute">${yr}년 납부 합계 ${won(sum(m.c))}${noteOf(m)?', 비고: '+esc(noteOf(m)):''}</p>
+open(`<div class="dlg"><h2>${esc(m.n)}${badge(m)}</h2><p class="mute">${yr}년 납부 합계 ${won(sum(m.c))}${noteOf(m)?', 비고: '+esc(noteOf(m)):''}</p>
 ${m.x.dep.some(Boolean)?`<ul class="dep">${m.x.dep.map((d,i)=>{if(!d)return'';const[,c]=cellOf(m,i),t=[...depText(d,yr),d.next?yr+1+'년 연납':d.annual?'연납':''].filter(Boolean).join(' + ')+(d.annual?'':'분');return`<li><span>${daysOf(m,i+1).map(x=>md(x[0])).join(', ')||i+1+'월'}</span><b>${won(m.c[i])}</b><span class="${c==='back'?'c-lump c-back':c==='lump'||d.list.length>1?'c-lump':''}">${esc(d.annual||d.list.length?t:'')}</span></li>`}).join('')}</ul>`:''}
 <div class="grid">${M12.map((k,i)=>{const[c,t]=mst(m,i),tag=admin()?'button':'div';return`<${tag} class="cell c-${c}" ${admin()?`data-cell="${k}"`:''}>${k}월<b>${t==='✓'?'냄':esc(t)||'–'}</b></${tag}>`}).join('')}</div>
-${admin()?'<button class="btn pri wide" data-pay>입금 기록</button><p class="mute" style="margin-top:8px">달을 누르면 부상, 휴면, 미납 표시나 금액을 고칠 수 있습니다.</p>':''}<button class="btn wide" data-x>닫기</button></div>`);
-if(!admin())return;dlg.querySelector('[data-pay]').onclick=()=>payForm(m);dlg.querySelectorAll('[data-cell]').forEach(b=>b.onclick=()=>cellForm(m,+b.dataset.cell))};
+${admin()?'<button class="btn pri wide" data-pay>입금 기록</button><p class="mute" style="margin-top:8px">달을 누르면 부상, 휴면, 미납 표시나 금액을 고칠 수 있습니다.</p>'+`<p class="lb">직책</p><div class="chips" id="job">${['',...JOBS].map(j=>`<button type="button" class="chip" data-j="${j}" aria-pressed="${j===jobOf(m)}">${j||'없음'}</button>`).join('')}</div><p class="err" role="alert"></p>`:''}<button class="btn wide" data-x>닫기</button></div>`);
+if(!admin())return;dlg.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{const j=b.dataset.j;if(j===jobOf(m))return;const r=jobRec(m.n)||{y:yr,m};
+dlg.querySelectorAll('[data-j]').forEach(x=>x.disabled=true);send('cells',{y:r.y,row:r.m.row,n:r.m.n,cells:[],job:j,note:{v:r.m.note}},b).finally(()=>dlg.querySelectorAll('[data-j]').forEach(x=>x.disabled=false))});dlg.querySelector('[data-pay]').onclick=()=>payForm(m);dlg.querySelectorAll('[data-cell]').forEach(b=>b.onclick=()=>cellForm(m,+b.dataset.cell))};
 
 const daysOf=(m,k)=>m.d&&m.d[k]||[],md=s=>+s.slice(5,7)+'/'+ +s.slice(8);
 const today=()=>{const p=x=>String(x).padStart(2,'0');return yr===TY?`${TY}-${p(TM)}-${p(now.getDate())}`:yr>TY?`${yr}-01-01`:`${yr}-12-31`};
@@ -254,7 +267,7 @@ const dateIn=v=>`<input id="date" type="date" value="${v}" min="${yr}-01-01" max
 const payForm=m=>{const due=m.x.unpaid,old=m.x.old;let back=[...old],into=+today().slice(5,7),touched=false,picked=false,nx=false;
 /* 안 고르면: 미납 달 > 비어 있는 지난달 > 입금한 달 */
 const guess=()=>due.length?[...due]:annual(m)?[]:into>1&&stateOf(m,into-2)==='no'?[into-1]:stateOf(m,into-1)==='no'?[into]:[];let cover=guess();
-open(`<form><h2>${esc(m.n)} 입금 기록</h2><label for="date">입금한 날</label>${dateIn(today())}<div id="pick"><p class="lb">몇 월분인가요</p>${chips('cover',M12,cover)}${old.length?`<p class="lb">작년에 안 낸 달도 함께 냈나요</p>${chips('back',old,back)}`:''}</div>${amtInput}<p id="fill" class="fill" aria-live="polite"></p><div class="chips" id="mul">${[1,2,3,4].map(k=>`<button type="button" class="chip" data-n="${k}">${k*3}만원</button>`).join('')}</div><div class="chips" style="margin-top:6px"><button type="button" class="chip" data-amt="${ANNUAL}">${yr}년 연납 30만원</button><button type="button" class="chip" id="nx" aria-pressed="false">${yr+1}년 연납 30만원</button></div><p class="mute" id="nh" hidden>올해 회비도 함께 냈으면 금액에 더해 주세요. 예: 12월분까지 33만원</p><label for="note">비고</label><input id="note" maxlength="60"><p class="mute" id="sm" style="margin-top:8px"></p>${end}</form>`);
+open(`<form><h2>${esc(m.n)} 입금 기록</h2><label for="date">입금한 날</label>${dateIn(today())}<div id="pick"><p class="lb">몇 월분인가요</p>${chips('cover',M12,cover)}${old.length?`<p class="lb">작년에 안 낸 달도 함께 냈나요</p>${chips('back',old,back)}`:''}</div>${amtInput}<p id="fill" class="fill" aria-live="polite"></p><div class="chips" id="mul">${[1,2,3,4].map(k=>`<button type="button" class="chip" data-n="${k}">${k*3}만원</button>`).join('')}</div><div class="chips" style="margin-top:6px"><button type="button" class="chip" data-amt="${ANNUAL}">${yr}년 연납 30만원</button><button type="button" class="chip" id="nx" aria-pressed="false">${yr+1}년 연납 30만원</button></div><p class="mute" id="nh" hidden>올해 회비도 함께 냈으면 금액에 더해 주세요. 예: 12월분까지 33만원</p><label for="note">비고</label><input id="note" maxlength="52"><p class="mute" id="sm" style="margin-top:8px"></p>${end}</form>`);
 const fifo=()=>paidInOrder(yr,into);
 /* 이 입금을 넣었을 때의 결과를 미리 계산합니다 */
 const sim=()=>{const ys=D.years.map(y=>({y:y.y,members:y.members.filter(z=>z.n===m.n).map(z=>({row:z.row,n:z.n,c:[...z.c],note:z.note}))})),z=ys.find(y=>y.y===yr).members.find(z=>z.row===m.row),w=z.c[into-1];
@@ -281,7 +294,7 @@ $('date').required=true;$('date').onchange=()=>{const v=$('date').value;if(+v.sl
 $('amt').oninput=()=>sync();$('note').oninput=()=>touched=true;sync(true);
 dlg.querySelector('form').onsubmit=e=>{e.preventDefault();if(!amt())return dlg.querySelector('.err').textContent='금액을 적어 주세요.';const a={y:yr,row:m.row,n:m.n,cells:plan(),dates:{m:into,list:[...daysOf(m,into),[$('date').value,amt()]]}},n=$('note').value.trim();if(nx){if(amt()<ANNUAL)return dlg.querySelector('.err').textContent='연납은 30만원 이상이어야 합니다.';if(!n.includes(yr+1+'년 연납'))return dlg.querySelector('.err').textContent=`비고에 "${yr+1}년 연납"이 있어야 합니다.`;a.next=true}if(n!==m.note)a.note={old:m.note,v:n};send('cells',a,e.submitter)}};
 
-const cellForm=(m,k)=>{const old=m.c[k-1],days=daysOf(m,k),day=days.length?days.at(-1)[0]:'',p2=x=>String(x).padStart(2,'0');open(`<form><h2>${esc(m.n)} ${k}월</h2><label for="val">금액이나 표시</label><input id="val" maxlength="30" value="${esc(old)}"><div class="chips">${['30000','미납','부상','출장','휴면','탈퇴','회비면제'].map(v=>`<button type="button" class="chip" data-val="${v}">${v==='30000'?'3만원':v}</button>`).join('')}<button type="button" class="chip" data-val="">비우기</button></div><div id="dw"><label for="date">입금한 날${days.length>1?` (지금 ${days.map(x=>md(x[0])).join(', ')})`:''}</label>${dateIn(day)}</div><label for="note">비고</label><input id="note" maxlength="60" value="${esc(m.note)}">${end}</form>`);
+const cellForm=(m,k)=>{const old=m.c[k-1],days=daysOf(m,k),day=days.length?days.at(-1)[0]:'',p2=x=>String(x).padStart(2,'0');open(`<form><h2>${esc(m.n)} ${k}월</h2><label for="val">금액이나 표시</label><input id="val" maxlength="30" value="${esc(old)}"><div class="chips">${['30000','미납','부상','출장','휴면','탈퇴','회비면제'].map(v=>`<button type="button" class="chip" data-val="${v}">${v==='30000'?'3만원':v}</button>`).join('')}<button type="button" class="chip" data-val="">비우기</button></div><div id="dw"><label for="date">입금한 날${days.length>1?` (지금 ${days.map(x=>md(x[0])).join(', ')})`:''}</label>${dateIn(day)}</div><label for="note">비고</label><input id="note" maxlength="52" value="${esc(m.note)}">${end}</form>`);
 let touched=false;const val=()=>{const s=$('val').value.trim(),n=s.replace(/[,원\s]/g,'');return /^\d+$/.test(n)?Number(n):s};
 const sync=()=>{$('dw').hidden=typeof val()!=='number'||!val();if(!touched){const o=m.x.unpaid.filter(x=>x!==k);$('note').value=noteFor(m,val()==='미납'?[...o,k]:o)}};
 $('note').oninput=()=>touched=true;$('val').oninput=sync;dlg.querySelectorAll('[data-val]').forEach(b=>b.onclick=()=>{$('val').value=b.dataset.val;sync()});
@@ -322,9 +335,9 @@ if(tab){box(0,0,W,140,DEEP);F(50,700);T(`끼리끼리FC ${yr}년 월별 납부�
  const NW=160,TW=120,CW=(W-P*2-NW-TW)/12,H=64;let kx=P;
  KEY.forEach(([k,n])=>{rbox(kx,v,34,30,COL[k][0],8);if(k==='paid')tick(kx+17,v+16,COL[k][1],7);F(25,500);T(n,kx+46,v+16);kx+=46+g.measureText(n).width+36});v+=56;
  M12.forEach((k,i)=>{if(k===mon)rbox(P+NW+CW*i+3,v+4,CW-6,H-14,'#2f7d5b',14);F(27,700);T(k+'월',P+NW+CW*(i+.5),v+H/2-2,k===mon?'#fff':INK,'center')});F(27,700);T('합계',R-8,v+H/2-2,INK,'right');v+=H;
- byType(y.members).forEach(([t2,d,l])=>{v+=10;F(31,700);T(`${t2} ${l.length}명`,P,v+24);const gw=g.measureText(`${t2} ${l.length}명`).width;F(24,500);T(d,P+16+gw,v+25,MUTE);v+=54;
- l.forEach(m=>{F(31,700);T(fit(m.n,NW-14),P,v+H/2);runs(m).forEach(([i,n,c,s])=>{const x=P+NW+CW*i;if(c==='no')return;const[b,k]=COL[c];rbox(x+3,v+3,CW*n-6,H-6,b,14);if(s==='✓')tick(x+CW/2,v+H/2,k);else{let z=c==='un'?27:23;const w=c==='un'?700:500;F(z,w);while(g.measureText(s).width>CW*n-12&&z>16)F(--z,w);T(fit(s,CW*n-8),x+CW*n/2,v+H/2+1,k,'center')}});
- F(27,700);T(sum(m.c)?man(sum(m.c)):'–',R-8,v+H/2,INK,'right');v+=H})});
+ const ml=monthly(y.members);F(31,700);T(`월납 ${ml.length}명`,P,v-H/2-2);
+ ml.forEach(m=>{F(31,700);T(fit(m.n,NW-14),P,v+H/2);runs(m).forEach(([i,n,c,s])=>{const x=P+NW+CW*i;if(c==='no')return;const[b,k]=COL[c];rbox(x+3,v+3,CW*n-6,H-6,b,14);if(s==='✓')tick(x+CW/2,v+H/2,k);else{let z=c==='un'?27:23;const w=c==='un'?700:500;F(z,w);while(g.measureText(s).width>CW*n-12&&z>16)F(--z,w);T(fit(s,CW*n-8),x+CW*n/2,v+H/2+1,k,'center')}});
+ F(27,700);T(sum(m.c)?man(sum(m.c)):'–',R-8,v+H/2,INK,'right');v+=H});
  const yl=y.members.filter(m=>m.x.type==='year');if(yl.length){v+=26;F(31,700);T(`연납 ${yl.length}명`,P,v+18);v+=50;grid(yl,8,60,28,m=>COL[tileC(m)])}
  const lines=[];const bk=y.members.filter(backText);if(yl.some(hasNext))lines.push(`보라색: ${yr+1}년 연납까지 낸 회원`);if(bk.length)lines.push('작년 회비를 올해 낸 회원: '+bk.map(m=>`${m.n} (${backText(m)})`).join(', '));if(S.off.length)lines.push('쉬거나 탈퇴한 회원: '+S.off.map(m=>m.n).join(', '));
  F(25,500);v+=26;lines.forEach(q=>wrap(q,W-P*2).forEach(s=>{T(s,P,v,MUTE);v+=38}));
