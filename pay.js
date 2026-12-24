@@ -31,16 +31,23 @@ const annual = (m) => /연납|완납/.test(m.note.replace(NEXT, '')) || m.c.some
 const isPay = (v) => typeof v === 'number' && v > 0;
 const EXEMPT = (v) => typeof v === 'string' && v !== '' && !/납/.test(v);
 
-/* 2026년 12월 전 입금이 뒷달을 앞달보다 먼저 채웠으면, 같은 달들을 앞달부터 차례로 다시 나눕니다.
-   채운 달과 입금액은 그대로이므로 미납과 합계는 바뀌지 않습니다. */
+/* 2026년 12월 전 입금도 앞달부터 빈 달 없이 차례로 채운 것으로 다시 나눕니다. 그래서 미납은 항상 가장 최근 달들입니다.
+   입금액과 채운 달의 수는 그대로이므로 미납 금액은 바뀌지 않습니다. 다른 표시 없이 비어 있는 9월까지의 달은 건드리지 않습니다. */
 const TIDY = 2026;
-function tidy(m, y) {
-  const x = m.x, mine = (c) => c && !c.annual && c.y === y && !paidInOrder(y, c.m);
-  const ks = x.cov.flatMap((c, i) => (mine(c) ? [i] : []));
-  if (y !== TIDY || !ks.some((k, j) => j && x.cov[k].m < x.cov[ks[j - 1]].m)) return;
-  const ms = ks.map((k) => x.cov[k].m).sort((a, b) => a - b);
+function tidy(m, y, lock) {
+  if (y !== TIDY) return;
+  const x = m.x, ms = [], ks = [];
+  x.cov.forEach((c, i) => {
+    if (c ? !c.annual && c.y === y && !paidInOrder(y, c.m) : !EXEMPT(m.c[i]) && (lock.has(i) || m.c[i] === '미납' || inOrder(y, i + 1))) ks.push(i);
+    if (c && ks[ks.length - 1] === i) ms.push(c.m);
+  });
+  if (!ms.length) return;
+  ms.sort((a, b) => a - b);
   x.dep.forEach((d, t) => { if (d && !paidInOrder(y, t + 1)) d.list = d.list.filter((l) => l[0] !== y); });
-  ks.forEach((k, j) => { x.cov[k] = { y, m: ms[j] }; x.dep[ms[j] - 1].list.push([y, k + 1]); });
+  ks.forEach((k, j) => {
+    x.cov[k] = j < ms.length ? { y, m: ms[j] } : null;
+    if (x.cov[k]) x.dep[ms[j] - 1].list.push([y, k + 1]);
+  });
 }
 
 const left_ = (m) => /휴면|탈퇴/.test(m.c[11] + m.note);
@@ -86,6 +93,7 @@ function settle(years, now) {
           return;
         }
         if (paidInOrder(y.y, t + 1)) {
+          tidy(m, y.y, lock);
           back();
           for (let i = 0; i < 12 && n > 0; i++) {
             const c = m.c[i];
@@ -104,7 +112,7 @@ function settle(years, now) {
         each((i) => i > t && !isPay(m.c[i]) && to[i] < 0 && m.c[i] !== '미납');
         d.list.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
       });
-      tidy(m, y.y);
+      tidy(m, y.y, lock);
       if (annual(m)) m.c.forEach((c, i) => { if (!x.cov[i] && !isPay(c) && !EXEMPT(c) && !lock.has(i)) x.cov[i] = { y: x.byPrev ? y.y - 1 : y.y, m: x.byPrev ? 12 : 1, annual: true }; });
       const when = m.note.match(/(\d{4})년\s*(\d+)월에?\s*납부/);
       const arr = m.c.flatMap((v, i) => (!x.cov[i] && !EXEMPT(v) && (lock.has(i) || v === '미납' || /\d{4}년/.test(v) || (when && v !== '') || (inOrder(y.y, i + 1) && !left_(m) && !/완료/.test(v))) ? [i] : []));
