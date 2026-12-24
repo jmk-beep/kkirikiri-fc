@@ -186,7 +186,7 @@ const statH=y=>{const t=tot(y);return`<section class="trio four"><div>회비 수
 const paidNow=c=>['yr','paid','lump','back','late'].includes(c);
 const nowH=y=>{const l=y.members.filter(m=>m.x.type!=='off').map(m=>stateOf(m,mon-1)).filter(c=>c!=='off'),paid=l.filter(paidNow).length,un=l.filter(c=>c==='un').length;
 return`<section><h2>${mon}월 회비, ${l.length}명 중 ${paid}명 냄</h2><div class="split" aria-hidden="true">${paid?`<i class="c-yr" style="flex:${paid}"></i>`:''}${l.length>paid?`<i style="flex:${l.length-paid}"></i>`:''}</div><div class="now">${[['yr',mon+'월 냄',paid,'all'],['un',mon+'월 미납',un,'none']].map(([c,t,n,k])=>`<button class="c-${c}" data-t="pay"><b>${n}</b>${t}</button>`).join('')}</div>${admin()?'<button class="btn wide" data-t="note">공지 만들기</button>':''}</section>`};
-const dueH=y=>{const g=stat(y.members);return oldH(g.old)+nowOnly(g.now)||'<section><h2>미납 없음</h2><p class="mute">모두 냈습니다.</p></section>'};
+const dueH=y=>{const g=stat(y.members);return oldH(g.old)||'<section><h2>밀린 회비 없음</h2></section>'};
 const catH=y=>{const c=cats(y);return`<section><h2 style="margin-bottom:10px">어디에 썼나</h2>${barRows(c)||'<p class="mute">아직 지출이 없습니다.</p>'}</section>`};
 const ledH=n=>{const l=ledger();return`<section><h2 style="margin-bottom:10px">${n?'최근 지출':`지출 내역 ${l.length}건`}</h2>${l.slice(0,n||l.length).map(r=>`<div class="li"><span>${esc(r.t)}<br><small class="mute">${r.m}/${r.d}${r.v?' '+esc(r.v):''}</small></span><b>${won(r.a)}</b></div>`).join('')}</section>`};
 const barRows=c=>{const mx=Math.max(...c.map(e=>e[1]),1);return c.map(([n,v])=>`<div class="row"><span>${esc(n)}</span><i style="width:${v/mx*100}%"></i><b>${won(v)}</b></div>`).join('')};
@@ -343,10 +343,9 @@ if(tab){box(0,0,W,140,DEEP);F(50,700);T(`끼리끼리FC ${yr}년 월별 납부�
  F(25,500);v+=26;lines.forEach(q=>wrap(q,W-P*2).forEach(s=>{T(s,P,v,MUTE);v+=38}));
 }else{const on=y.members.length-S.off.length;
  box(0,0,W,210,DEEP);F(34,700);T('끼리끼리FC',P,58);F(30,500);T(`${TY}. ${TM}. ${now.getDate()}.`,R,58,INK,'right');F(66,700);T(`${yr}년 ${mon}월 회비 공지`,P,136);v=246;memoBox();
- F(42,700);T(`${on}명 중 ${S.ok.length}명이 다 냈습니다`,P,v+18);v+=56;rbox(P,v,W-P*2,30,COL.off[0],15);if(S.ok.length)rbox(P,v,Math.max(30,(W-P*2)*S.ok.length/on),30,COL.yr[0],15);v+=74;
+ F(42,700);T(`${on}명 중 ${S.ok.length}명이 ${mon}월까지 다 냈습니다`,P,v+18);v+=56;rbox(P,v,W-P*2,30,COL.off[0],15);if(S.ok.length)rbox(P,v,Math.max(30,(W-P*2)*S.ok.length/on),30,COL.yr[0],15);v+=74;
  const head=(a,b,col=MUTE)=>{F(42,700);T(a,P,v+20);F(36,700);if(b)T(b,R,v+20,col,'right');v+=62};
  if(S.old.length){head(`회비가 밀린 회원 ${S.old.length}명`,won(dueOf(S.old)),DUE);S.old.forEach(m=>{rbox(P,v,W-P*2,92,'#fdf0f0',22);F(41,700);T(fit(m.n,190),P+28,v+47);F(41,700);T(won(m.x.unpaid.length*FEE),R-28,v+47,DUE,'right');const u=m.x.unpaid,cw=Math.min(100,(W-P*2-470)/u.length-8);u.forEach((k,i)=>{const x=P+222+i*(cw+8);rbox(x,v+20,cw,52,COL.un[0],26);let z=30;F(z,700);while(g.measureText(k+'월').width>cw-8&&z>16)F(--z,700);T(k+'월',x+cw/2,v+47,COL.un[1],'center')});v+=102});v+=30}
- if(S.now.length){head(`${mon}월분만 남은 회원 ${S.now.length}명`,'각 '+won(FEE));grid(S.now,4,84,38,()=>['#fdf3d3','#4a3900']);v+=30}
  if(S.ok.length){head(`${mon}월까지 다 낸 회원 ${S.ok.length}명`);const q=[...S.ok].sort((a,b)=>hasNext(b)-hasNext(a));grid(q,5,68,33,m=>COL[tileC(m)]);if(q.some(hasNext)){F(28,500);T(`보라색: ${yr+1}년 연납까지 낸 회원`,P,v+20,MUTE);v+=44}v+=30}
  rbox(P,v,W-P*2,230,'#f3f8f4',26);F(31,500);T(`잔액 (${t.k}월까지)`,P+30,v+44,MUTE);F(54,700);T(won(y.bal[t.k-1]),R-30,v+48,INK,'right');if(nextSum(y)){F(28,500);T(`이 중 ${yr+1}년 회비 ${won(nextSum(y))}`,R-30,v+98,MUTE,'right')}
  [['회비 수입',t.fee],['기타 수입',t.inc],['지출',t.exp]].forEach(([k,n],i)=>{const x=P+30+i*(W-P*2-30)/3;F(28,500);T(k,x,v+142,MUTE);F(37,700);T(won(n),x,v+186)});v+=230;
