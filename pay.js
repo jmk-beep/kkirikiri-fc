@@ -1,12 +1,16 @@
 /*
  * 납부 해석: 입금액 3만원을 한 달분으로 보고, 어느 달 회비인지 맞춥니다.
- * 우선순위: 비고에 적힌 작년 미납분 > "N월에 납부"로 적힌 달 > (2달치 이상이면) 작년 미납분 > 그달 > 그해에 비어 있는 달
+ * 2026년 10월 입금부터: 무조건 가장 오래 밀린 달부터 차례로 채웁니다 (작년 미납분 > 올해 앞달 > 그달 > 다음 달).
+ *   지난달까지 못 채운 달은 비고에 적지 않아도 미납이고, 이번 달은 아직 미확인입니다.
+ * 그 전 입금의 우선순위: 비고에 적힌 작년 미납분 > "N월에 납부"로 적힌 달 > (2달치 이상이면) 작년 미납분 > 그달 > 그해에 비어 있는 달
  * 결과는 회원마다 m.x에 넣습니다.
  *   cov[i]  i+1월 회비를 낸 입금 {y, m}      dep[i]  i+1월 입금이 메운 달 {list:[[년,월]], annual, next}
  *   unpaid  아직 안 낸 달                      type    year 연납 | mon 매달 | bulk 몰아서 | off 휴면·탈퇴
  *   old     작년에서 넘어온, 아직 안 낸 달
  */
 const FEE = 30000, ANNUAL = 300000;
+const START = 2026 * 12 + 10; // 차례로 채우기를 시작하는 입금 달 (년*12+월)
+const inOrder = (y, k) => y * 12 + k >= START;
 
 const MISS = /(\d[\d,\s월]*?)월?\s*(?:회비)?\s*미납/;
 function owed(m) {
@@ -25,7 +29,10 @@ const annual = (m) => /연납|완납/.test(m.note.replace(NEXT, '')) || m.c.some
 const isPay = (v) => typeof v === 'number' && v > 0;
 const EXEMPT = (v) => typeof v === 'string' && v !== '' && !/납/.test(v);
 
-function settle(years) {
+const left_ = (m) => /휴면|탈퇴/.test(m.c[11] + m.note);
+/** now: 이번 달 (년*12+월) */
+function settle(years, now) {
+  if (!now) { const d = new Date(); now = d.getFullYear() * 12 + d.getMonth() + 1; }
   let prev = {};
   years.forEach((y) => {
     const next = {};
@@ -64,6 +71,15 @@ function settle(years) {
           m.c.forEach((c, i) => { if (!x.cov[i] && !EXEMPT(c)) x.cov[i] = { y: y.y, m: t + 1, annual: true }; });
           return;
         }
+        if (inOrder(y.y, t + 1)) {
+          back();
+          for (let i = 0; i < 12 && n > 0; i++) {
+            const c = m.c[i];
+            if (x.cov[i] || EXEMPT(c) || !(inOrder(y.y, i + 1) || c === '' || c === '미납' || lock.has(i) || to[i] === t)) continue;
+            x.cov[i] = { y: y.y, m: t + 1 }; d.list.push([y.y, i + 1]); n--;
+          }
+          return;
+        }
         if (old && old.when === t + 1) back();
         each((i) => i < t && to[i] === t);
         if (n > 1) back();
@@ -76,7 +92,7 @@ function settle(years) {
       });
       if (annual(m)) m.c.forEach((c, i) => { if (!x.cov[i] && !isPay(c) && !EXEMPT(c) && !lock.has(i)) x.cov[i] = { y: x.byPrev ? y.y - 1 : y.y, m: x.byPrev ? 12 : 1, annual: true }; });
       const when = m.note.match(/(\d{4})년\s*(\d+)월에?\s*납부/);
-      const arr = m.c.flatMap((v, i) => (!x.cov[i] && !EXEMPT(v) && (lock.has(i) || v === '미납' || /\d{4}년/.test(v) || (when && v !== '')) ? [i] : []));
+      const arr = m.c.flatMap((v, i) => (!x.cov[i] && !EXEMPT(v) && (lock.has(i) || v === '미납' || /\d{4}년/.test(v) || (when && v !== '') || (inOrder(y.y, i + 1) && !left_(m) && !/완료/.test(v))) ? [i] : []));
       x.oldRef = old;
       next[m.n] = { y: y.y, m: m, arr: arr, when: when ? +when[2] : 0, next: x.dep.some((d) => d && d.next) };
     });
@@ -85,7 +101,9 @@ function settle(years) {
   // 뒤 연도의 입금까지 모두 반영된 다음에 미납과 유형을 정합니다.
   years.forEach((y) => y.members.forEach((m) => {
     const x = m.x;
-    x.unpaid = owed(m).filter((k) => !x.cov[k - 1]);
+    const note = owed(m);
+    x.unpaid = m.c.flatMap((v, i) => (!x.cov[i] && (note.includes(i + 1)
+      || (inOrder(y.y, i + 1) && y.y * 12 + i + 1 < now && !EXEMPT(v) && !/완료/.test(v) && !left_(m))) ? [i + 1] : []));
     x.old = x.oldRef ? x.oldRef.arr.map((i) => i + 1) : [];
     delete x.oldRef;
     x.late = x.cov.filter((c, i) => c && !c.annual && c.y * 12 + c.m > y.y * 12 + i + 1).length;
@@ -106,4 +124,4 @@ function depText(d, y) {
   const p = d.list.filter((l) => l[0] < y).map((l) => l[1]), c = d.list.filter((l) => l[0] === y).map((l) => l[1]);
   return [p.length ? '작년 ' + monthsText(p) : '', c.length ? monthsText(c) : ''].filter(Boolean);
 }
-if (typeof module !== 'undefined') module.exports = { ANNUAL, settle, owed, annual, monthsText, depText };
+if (typeof module !== 'undefined') module.exports = { ANNUAL, inOrder, settle, owed, annual, monthsText, depText };
