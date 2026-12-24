@@ -71,6 +71,7 @@ section,.hero{margin:12px;padding:20px 18px;background:#fff;border:0;border-radi
 .names{grid-template-columns:repeat(auto-fill,minmax(88px,1fr))}.names button{min-height:46px}.tools{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;margin:14px 12px 0}.tools input{margin:0;order:3;flex-basis:100%}.tools .btn{min-height:44px;padding:0 14px;border-radius:99px;background:none;text-decoration:underline;text-underline-offset:4px}.foot{margin:4px 20px 24px}.mrow small .due{font-weight:700}.mrow small{margin:0;text-align:end}
 .pp{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:13px 0;border-top:1px solid var(--line)}.pps .pp:first-child{border-top:0}.pp b{font-size:20px}.pp p{margin:0}.pp .pill{background:var(--soft);color:var(--softink);margin-left:8px;vertical-align:2px}.pp .c-chief{background:var(--yr);color:#173f2d}
 .pp .act{display:flex;gap:6px}.pp .act>*{display:grid;place-content:center;min-height:44px;min-width:52px;padding:0 12px;border:0;border-radius:99px;background:var(--soft);color:var(--softink);font-size:16px;font-weight:700;text-decoration:none}.pp .act a:first-child{background:var(--deep);color:#fff}.pp .tel{font-size:18px;font-variant-numeric:tabular-nums}
+#lw{width:100%;min-height:52px;padding:0 12px;margin-bottom:12px;border:1px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);font:inherit}
 .club{display:flex;gap:8px;margin-top:12px}.club input{margin:0;flex:1;min-width:0}.club .btn{margin:0;padding:0 18px;white-space:nowrap}
 .fill{margin:8px 0;padding:10px 14px;border-radius:14px;background:var(--lump);color:#4a3900;font-weight:700}.fill:empty{display:none}
 section.plain{background:none;box-shadow:none;padding:4px}
@@ -107,7 +108,7 @@ dialog{margin:auto;width:520px;border-radius:28px}.note{display:grid;grid-templa
 #toast{left:auto;right:32px;bottom:32px;width:420px}}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><clipPath id="bc"><circle cx="50" cy="50" r="47"/></clipPath><radialGradient id="bs" cx=".36" cy=".3" r=".75"><stop offset=".45" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#02121f" stop-opacity=".55"/></radialGradient><g id="ball"><circle cx="50" cy="50" r="47" fill="#fff"/><g clip-path="url(#bc)"><path d="M50.0 33.0L66.2 44.7L60.0 63.8L40.0 63.8L33.8 44.7ZM63.9 15.7L78.3 26.2L90.7 24.6L80.6 7.9L61.6 3.4ZM86.9 52.6L81.4 69.6L86.8 80.9L99.5 66.1L97.9 46.7ZM59.0 85.9L41.0 85.9L32.0 94.5L50.0 102.0L68.0 94.5ZM18.6 69.6L13.1 52.6L2.1 46.7L0.5 66.1L13.2 80.9ZM21.7 26.2L36.1 15.7L38.4 3.4L19.4 7.9L9.3 24.6Z" fill="#101d27" stroke="#101d27" stroke-width="2" stroke-linejoin="round"/><path d="M50.0 33.0L50.0 19.0M50.0 19.0L63.9 15.7M50.0 19.0L36.1 15.7M63.9 15.7L78.3 26.2M66.2 44.7L79.5 40.4M79.5 40.4L86.9 52.6M79.5 40.4L78.3 26.2M86.9 52.6L81.4 69.6M60.0 63.8L68.2 75.1M68.2 75.1L59.0 85.9M68.2 75.1L81.4 69.6M59.0 85.9L41.0 85.9M40.0 63.8L31.8 75.1M31.8 75.1L18.6 69.6M31.8 75.1L41.0 85.9M18.6 69.6L13.1 52.6M33.8 44.7L20.5 40.4M20.5 40.4L21.7 26.2M20.5 40.4L13.1 52.6M21.7 26.2L36.1 15.7" stroke="#101d27" stroke-width="2.4" fill="none"/></g></g></defs></svg>
-<div id="gate" class="busy"><form id="lf"><div class="roll" aria-hidden="true"><svg viewBox="0 0 228 112" width="180"><path d="M0 104H228" stroke="#7fbf9f" stroke-width="4" stroke-linecap="round"/><g class="mv"><ellipse cx="50" cy="104" rx="36" ry="5" fill="#26332d30"/><g class="sp"><use href="#ball"/></g><circle cx="50" cy="50" r="47" fill="url(#bs)"/></g></svg></div><h1>끼리끼리FC 회비</h1><p id="gm">불러오는 중…</p><div id="gi" hidden><label for="code">총무 비밀번호</label><input id="code" type="password" autocomplete="current-password" required><button class="btn wide">들어가기</button><button type="button" class="btn wide" data-a="viewer" style="background:#ffffffb0;color:var(--ink)">회원으로 보기</button></div><p class="err" id="ge" role="alert"></p></form></div>
+<div id="gate" class="busy"><form id="lf"><div class="roll" aria-hidden="true"><svg viewBox="0 0 228 112" width="180"><path d="M0 104H228" stroke="#7fbf9f" stroke-width="4" stroke-linecap="round"/><g class="mv"><ellipse cx="50" cy="104" rx="36" ry="5" fill="#26332d30"/><g class="sp"><use href="#ball"/></g><circle cx="50" cy="50" r="47" fill="url(#bs)"/></g></svg></div><h1>끼리끼리FC 회비</h1><p id="gm">불러오는 중…</p><div id="gi" hidden><div id="lb" hidden><label for="lw">이름</label><select id="lw"></select></div><label for="code">비밀번호</label><input id="code" type="password" autocomplete="current-password" required><button class="btn wide">들어가기</button><button type="button" class="btn wide" data-a="viewer" style="background:#ffffffb0;color:var(--ink)">회원으로 보기</button></div><p class="err" id="ge" role="alert"></p></form></div>
 <div id="app" hidden><header><h1><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#ball"/><circle cx="50" cy="50" r="46" fill="none" stroke="#101d27" stroke-width="3"/></svg>끼리끼리FC 회비</h1><select id="ys" aria-label="연도"></select></header><main id="view"></main>
 <nav aria-label="메뉴"><div id="nav"></div></nav></div>
 <dialog id="dlg"></dialog><div id="toast" role="status" hidden></div>
@@ -125,7 +126,7 @@ const M12=[...Array(12).keys()].map(i=>i+1);
 const now=new Date(),TY=now.getFullYear(),TM=now.getMonth()+1;
 let D,tab='home',yr,mon,vw='now',sub='fee',find='',kind='sum',memo='',blob;
 try{memo=localStorage.getItem('kkmemo')||''}catch{}
-const Y=()=>D.years.find(x=>x.y===yr),admin=()=>D.role==='admin';
+const Y=()=>D.years.find(x=>x.y===yr),admin=()=>D.role==='admin'||D.role==='staff',chief=()=>D.role==='admin';
 
 /* 회원 상태 */
 const noteFor=(m,list)=>{const rest=m.note.replace(/\d[\d,\s월]*?월?\s*(?:회비)?\s*미납/,'').trim();
@@ -211,7 +212,7 @@ const RANK=['회장','부회장','총무','감독','코치','운영진'];
 const people=()=>{const info=D.people||[],seen=new Set(),l=D.years.at(-1).members.filter(m=>!m.c.concat(m.note).some(x=>/탈퇴/.test(x))).map(m=>{seen.add(m.n);return{n:m.n,job:'',tel:'',memo:'',...info.find(p=>p.n===m.n),off:m.x.type==='off'}});
 const rank=p=>{const i=RANK.indexOf(p.job);return i>=0?i:p.job?RANK.length:99};
 return[...l,...info.filter(p=>!seen.has(p.n))].sort((a,b)=>rank(a)-rank(b))};
-const personForm=n=>{const p=people().find(p=>p.n===n);open(`<form><h2>${esc(n)} 명단 수정</h2><label for="tel">핸드폰</label><input id="tel" type="tel" maxlength="13" placeholder="010-0000-0000" value="${esc(p.tel)}"><label for="jb">직책</label><input id="jb" maxlength="10" value="${esc(p.job)}"><div class="chips">${['회장','총무','운영진',''].map(j=>`<button type="button" class="chip" data-val="${j}">${j||'없음'}</button>`).join('')}</div><label for="mm">비고</label><input id="mm" maxlength="60" placeholder="예: 비상시 연락할 가족 번호" value="${esc(p.memo)}">${end}</form>`);
+const personForm=n=>{const p=people().find(p=>p.n===n);open(`<form><h2>${esc(n)} 명단 수정</h2><label for="tel">핸드폰</label><input id="tel" type="tel" maxlength="13" placeholder="010-0000-0000" value="${esc(p.tel)}"><div ${chief()?'':'hidden'}><label for="jb">직책</label><input id="jb" maxlength="10" value="${esc(p.job)}"><div class="chips">${['회장','총무','운영진',''].map(j=>`<button type="button" class="chip" data-val="${j}">${j||'없음'}</button>`).join('')}</div></div><label for="mm">비고</label><input id="mm" maxlength="60" placeholder="예: 비상시 연락할 가족 번호" value="${esc(p.memo)}">${end}</form>`);
 dlg.querySelectorAll('[data-val]').forEach(b=>b.onclick=()=>$('jb').value=b.dataset.val);
 $('tel').oninput=e=>{const d=e.target.value.replace(/\D/g,'').slice(0,11);e.target.value=d.length>7?d.replace(/^(\d{3})(\d+)(\d{4})$/,'$1-$2-$3'):d};
 dlg.querySelector('form').onsubmit=e=>{e.preventDefault();send('person',{n,job:$('jb').value,tel:$('tel').value,memo:$('mm').value},e.submitter)}};
@@ -232,13 +233,13 @@ note(){return`<section class="note"><div><h2>카톡 공지 이미지</h2><div cl
 who(){const club=D.role!=='member',l=people(),act=l.filter(p=>!p.off),off=l.filter(p=>p.off);
 const row=p=>`<div class="pp"><div><p><b>${esc(p.n)}</b>${p.job?`<span class="pill ${/^(회장|총무)$/.test(p.job)?'c-chief':''}">${esc(p.job)}</span>`:''}</p>${club&&D.people?`<p class="${p.tel?'tel':'mute'}">${esc(p.tel||'번호 없음')}</p>${p.memo?`<p class="mute">${esc(p.memo)}</p>`:''}`:''}</div><div class="act">${p.tel?`<a href="tel:${p.tel}" aria-label="${esc(p.n)}에게 전화">전화</a><a href="sms:${p.tel}" aria-label="${esc(p.n)}에게 문자">문자</a>`:''}${admin()&&D.people?`<button data-pp="${esc(p.n)}" aria-label="${esc(p.n)} 명단 수정">수정</button>`:''}</div></div>`;
 const top=!D.people?(admin()?'<section><h2>직책과 핸드폰 번호</h2><p class="mute">새 Code.gs를 배포하면 여기에 적을 수 있습니다.</p></section>':'')
-:admin()?`<section><h2>명단 비밀번호</h2><p class="mute">${D.club?'회원은 이 비밀번호를 넣어야 핸드폰 번호를 볼 수 있습니다.':'아직 정하지 않아서 핸드폰 번호는 총무만 볼 수 있습니다. 회원에게도 보이려면 비밀번호를 정해 알려 주세요.'}</p><button class="btn wide" data-a="club">${D.club?'비밀번호 바꾸기':'비밀번호 정하기'}</button></section>`
+:D.role==='staff'?'':chief()?`<section><h2>명단 비밀번호</h2><p class="mute">${D.club?'회원은 이 비밀번호를 넣어야 핸드폰 번호를 볼 수 있습니다.':'아직 정하지 않아서 핸드폰 번호는 총무만 볼 수 있습니다. 회원에게도 보이려면 비밀번호를 정해 알려 주세요.'}</p><button class="btn wide" data-a="club">${D.club?'비밀번호 바꾸기':'비밀번호 정하기'}</button></section>`
 :club?'':`<section><h2>핸드폰 번호 보기</h2>${D.club?`<p class="mute">번호는 회원만 볼 수 있습니다. 한 번 넣으면 이 기기에서는 다시 묻지 않습니다.</p><form class="club" id="cf"><input id="cc" type="password" inputmode="numeric" maxlength="4" required autocomplete="off" placeholder="명단 비밀번호 4자리" aria-label="명단 비밀번호"><button class="btn pri">보기</button></form><p class="err" id="ce" role="alert"></p>`:'<p class="mute">총무가 명단 비밀번호를 정하면 볼 수 있습니다.</p>'}</section>`;
 return top+`<section><h2>회원 명단 ${act.length}명</h2><div class="pps">${act.map(row).join('')}</div></section>`+(off.length?`<section><h2>쉬는 회원 ${off.length}명</h2><div class="pps">${off.map(row).join('')}</div></section>`:'')+(D.role==='club'?'<p class="foot"><button class="btn wide" data-a="viewer">이 기기에서 번호 가리기</button></p>':'')},
 more(){const last=D.years.at(-1).y,next=last+1,can=admin()&&(last<TY||last===TY&&TM===12);
-return`<section><h2>${admin()?'총무':'회원'}로 보고 있습니다</h2><p class="mute">${admin()?'입력한 내용은 구글시트에 바로 저장되고, 시트의 "앱 기록" 탭에 남습니다.':'조회만 할 수 있습니다. 입력은 총무만 합니다.'}</p>
+return`<section><h2>${D.role==='staff'?esc(D.who)+' 님으':admin()?'총무':'회원'}로 보고 있습니다</h2><p class="mute">${admin()?'입력한 내용은 구글시트에 바로 저장되고, 시트의 "앱 기록" 탭에 남습니다.':'조회만 할 수 있습니다. 입력은 총무와 운영진만 합니다.'}</p>
 <button class="btn wide" data-a="reload">새로고침</button>${can?`<button class="btn pri wide" data-a="year" data-y="${next}">${next}년 시트 만들기</button>`:''}
-${admin()?`<a class="btn wide" style="display:grid;place-content:center;text-decoration:none;color:inherit" href="${esc(D.url)}">구글시트 열기</a>`:''}${admin()?'<button class="btn wide" data-a="logout">총무 로그아웃</button>':'<button class="btn wide" data-a="login">총무 로그인</button>'}</section>`}};
+${D.url?`<a class="btn wide" style="display:grid;place-content:center;text-decoration:none;color:inherit" href="${esc(D.url)}">구글시트 열기</a>`:''}${admin()?'<button class="btn wide" data-a="logout">로그아웃</button>':'<button class="btn wide" data-a="login">총무·운영진 로그인</button>'}</section>${chief()&&'staff'in D?`<section><h2>운영진 비밀번호</h2><p class="mute">${D.staff?'회장과 운영진은 이름을 고르고 이 비밀번호를 넣으면 총무처럼 입력할 수 있습니다.':'비밀번호를 정해 회장과 운영진에게 알려 주면 총무처럼 입력할 수 있습니다.'} 누가 입력했는지는 "앱 기록" 탭에 남습니다.</p><button class="btn wide" data-a="staff">${D.staff?'비밀번호 바꾸기':'비밀번호 정하기'}</button></section>`:''}`}};
 
 const clubIn=async e=>{e.preventDefault();const b=e.submitter;if(b)b.disabled=true;$('ce').textContent='확인하는 중…';
 try{const r=await call('login',$('cc').value,'club');store.set(r.token);take(await call('api',r.token,'load'))}catch(x){if($('ce'))$('ce').textContent=x.message;else toast(x.message)}finally{if(b)b.disabled=false}};
@@ -249,8 +250,9 @@ const take=d=>{D=d;if(!D.years.length)throw new Error('연도 시트(예: 2026)�
 if(!Y()){yr=(D.years.find(y=>y.y===TY)||D.years.at(-1)).y}if(!mon)mon=yr===TY?TM:yr>TY?1:12;
 $('gate').hidden=true;$('app').hidden=false;render()};
 let tt;const toast=(t,undo)=>{clearTimeout(tt);$('toast').innerHTML=`<span>${esc(t)}</span>${undo?`<button data-undo="${esc(undo)}">되돌리기</button>`:''}`;$('toast').hidden=false;tt=setTimeout(()=>$('toast').hidden=true,undo?12000:4000)};
-const gate=(m,e)=>{$('app').hidden=true;$('gate').hidden=false;$('gate').className='';$('gm').textContent=m;$('gi').hidden=false;$('ge').textContent=e||''};
-const fail=e=>{if(e.message.includes('LOGIN')){if((store.get()||'').startsWith('club.')){store.set('');boot();return true}store.set('');if(dlg.open)dlg.close();gate('총무 로그인이 끝났습니다. 다시 로그인해 주세요.');return true}};
+const gate=(m,e)=>{$('app').hidden=true;$('gate').hidden=false;$('gate').className='';$('gm').textContent=m;$('gi').hidden=false;$('ge').textContent=e||'';
+const st=D&&D.staff&&D.people?D.people.filter(p=>/^(회장|부회장|운영진)$/.test(p.job)):[];$('lb').hidden=!st.length;$('lw').innerHTML='<option value="">총무</option>'+st.map(p=>`<option value="${esc(p.n)}">${esc(p.n)} (${esc(p.job)})</option>`).join('')};
+const fail=e=>{if(e.message.includes('LOGIN')){if((store.get()||'').startsWith('club.')){store.set('');boot();return true}store.set('');if(dlg.open)dlg.close();gate('로그인이 끝났습니다. 다시 로그인해 주세요.');return true}};
 const boot=async()=>{$('app').hidden=true;$('gate').hidden=false;$('gate').className='busy';$('gi').hidden=true;$('ge').textContent='';$('gm').textContent='불러오는 중…';try{take(await call('api',store.get()||'','load'))}catch(e){if(!fail(e))gate('불러오지 못했습니다.',e.message)}};
 const send=async(action,arg,btn)=>{const er=dlg.querySelector('.err');if(btn){btn.disabled=true}if(er)er.textContent='저장하는 중…';
 try{const r=await call('api',store.get()||'',action,arg);if(dlg.open)dlg.close();take(r.data);toast(action==='undo'||action==='year'||action==='code'?r.text:'시트에 저장했습니다',r.undo)}
@@ -311,8 +313,10 @@ dlg.querySelector('form').onsubmit=e=>{e.preventDefault();const v=val(),n=$('not
 const paid=typeof v==='number'&&v>0,dt=paid?$('date').value:'';if(dt!==day||days.length&&v!==old)a.dates={m:k,list:dt?[[dt,v]]:[]};if(!a.cells.length&&!a.note&&!a.dates)return dlg.close();send('cells',a,e.submitter)}};
 
 const opts=l=>l.map(x=>`<option>${esc(x.n)}</option>`).join('');
+const codeForm=(kind,t,d)=>{open(`<form><h2>${t}</h2><p class="mute" style="margin-top:8px">${d}</p><label for="cn">새 비밀번호</label><input id="cn" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required autocomplete="off">${end.replace('시트에 저장','저장')}</form>`);dlg.querySelector('form').onsubmit=e=>{e.preventDefault();send('code',{code:$('cn').value,kind},e.submitter)}};
 const acts={
-club(){open(`<form><h2>명단 비밀번호</h2><p class="mute" style="margin-top:8px">단톡방에 알려 줄 숫자 4자리입니다. 총무 비밀번호와 다르게 정해 주세요. 바꾸면 회원들은 새 비밀번호를 다시 넣어야 합니다.</p><label for="cn">새 비밀번호</label><input id="cn" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required autocomplete="off">${end.replace('시트에 저장','저장')}</form>`);dlg.querySelector('form').onsubmit=e=>{e.preventDefault();send('code',{code:$('cn').value},e.submitter)}},
+club(){codeForm('club','명단 비밀번호','단톡방에 알려 줄 숫자 4자리입니다. 다른 비밀번호와 다르게 정해 주세요. 바꾸면 회원들은 새 비밀번호를 다시 넣어야 합니다.')},
+staff(){codeForm('staff','운영진 비밀번호','회장과 운영진에게만 알려 줄 숫자 4자리입니다. 다른 비밀번호와 다르게 정해 주세요. 바꾸면 회장과 운영진은 다시 로그인해야 합니다.')},
 expense(){const p=x=>String(x).padStart(2,'0'),def=yr===TY?`${TY}-${p(TM)}-${p(now.getDate())}`:`${yr}-12-31`;
 open(`<form><h2>지출 기록</h2><label for="date">날짜</label><input id="date" type="date" required value="${def}" min="${yr}-01-01" max="${yr}-12-31">${amtInput}<label for="item">분류</label><select id="item" required><option value="">고르세요</option>${opts(Y().exp)}</select><label for="desc">지출 내역</label><input id="desc" maxlength="60" required placeholder="예: 음료수"><label for="ven">상호명이나 받은 사람</label><input id="ven" maxlength="40">${end}</form>`);
 dlg.querySelector('form').onsubmit=e=>{e.preventDefault();send('expense',{date:$('date').value,amount:amt(),item:$('item').value,desc:$('desc').value,vendor:$('ven').value},e.submitter)}},
@@ -323,7 +327,7 @@ dlg.querySelector('form').onsubmit=e=>{e.preventDefault();send('member',{y:yr,n:
 year(b){const y=+b.dataset.y;open(`<form><h2>${y}년 시트를 만들까요?</h2><p style="margin-top:10px">${y-1}년 시트를 복사해 금액을 비우고, 잔액은 자동으로 이어지게 합니다. 탈퇴 회원은 빼고 휴면 회원은 휴면으로 둡니다. ${y-1}년 시트는 바뀌지 않습니다.</p>${end.replace('시트에 저장','만들기')}</form>`);dlg.querySelector('form').onsubmit=e=>{e.preventDefault();send('year',{y},e.submitter)}},
 async copy(){const t=notice(Y().members.filter(m=>m.x.unpaid.length));try{await navigator.clipboard.writeText(t);toast('안내 문구를 복사했습니다')}catch{open(`<div class="dlg"><h2>안내 문구</h2><p class="mute">길게 눌러 복사해 주세요.</p><p style="white-space:pre-wrap;user-select:all;margin-top:12px">${esc(t)}</p><button class="btn wide" data-x>닫기</button></div>`)}},
 async reload(b){b.disabled=true;try{take(await call('api',store.get()||'','load'));toast('최신 내용입니다')}catch(e){if(!fail(e))toast(e.message)}finally{b.disabled=false}},
-logout(){store.set('');tab='home';boot()},viewer(){store.set('');boot()},login(){gate('총무만 로그인하면 됩니다.');$('code').focus()}};
+logout(){store.set('');tab='home';boot()},viewer(){store.set('');boot()},login(){gate(D.staff?'총무와 운영진만 로그인하면 됩니다.':'총무만 로그인하면 됩니다.');$('code').focus()}};
 
 /* 공지 이미지: 화면 캡처 대신 캔버스에 직접 그립니다. 항상 밝은 색입니다. */
 let pt,pn=0;
@@ -373,6 +377,6 @@ document.addEventListener('input',e=>{if(e.target.id==='find'){find=e.target.val
 if(e.target.id==='memo'){memo=e.target.value;try{localStorage.setItem('kkmemo',memo)}catch{}clearTimeout(pt);pt=setTimeout(paint,400)}
 if(e.target.id==='amt'){const n=amt();e.target.value=n?n.toLocaleString():''}});
 $('ys').onchange=e=>{yr=+e.target.value;mon=yr===TY?TM:yr>TY?1:12;render()};
-$('lf').onsubmit=async e=>{e.preventDefault();e.submitter&&(e.submitter.disabled=true);$('gate').className='busy';$('ge').textContent='확인하는 중…';try{const r=await call('login',$('code').value);store.set(r.token);$('code').value='';take(await call('api',r.token,'load'));$('ge').textContent=''}catch(x){$('gate').className='';$('ge').textContent=x.message}finally{e.submitter&&(e.submitter.disabled=false)}};
+$('lf').onsubmit=async e=>{e.preventDefault();e.submitter&&(e.submitter.disabled=true);$('gate').className='busy';$('ge').textContent='확인하는 중…';try{const r=await call('login',$('code').value,...($('lw').value?['staff',$('lw').value]:[]));store.set(r.token);$('code').value='';take(await call('api',r.token,'load'));$('ge').textContent=''}catch(x){$('gate').className='';$('ge').textContent=x.message}finally{e.submitter&&(e.submitter.disabled=false)}};
 boot();
 }</script></body></html>
