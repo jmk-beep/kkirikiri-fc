@@ -73,7 +73,7 @@ section,.hero{margin:12px;padding:20px 18px;background:#fff;border:0;border-radi
 .pp .act{display:flex;gap:6px}.pp .act>*{display:grid;place-content:center;min-height:44px;min-width:52px;padding:0 12px;border:0;border-radius:99px;background:var(--soft);color:var(--softink);font-size:16px;font-weight:700;text-decoration:none}.pp .act a:first-child{background:var(--deep);color:#fff}.pp .tel{font-size:18px;font-variant-numeric:tabular-nums}
 #lw{width:100%;min-height:52px;padding:0 12px;margin-bottom:12px;border:1px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);font:inherit}
 .club{display:flex;gap:8px;margin-top:12px}.club input{margin:0;flex:1;min-width:0}.club .btn{margin:0;padding:0 18px;white-space:nowrap}
-.lt{grid-column:1/-1;font-size:15px;color:var(--lateink);font-weight:500}.mrow{padding:13px 0}
+.lt{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:2px 18px;font-size:15px;color:var(--lateink);font-weight:500}.lt span{white-space:nowrap}.mrow .lt b{font-size:15px}.mx .c-late b{color:#3d2e00}.mx td.c-late[colspan]:not([colspan='1']){font-size:16px;letter-spacing:0}.mrow{padding:13px 0}
 .fill{margin:8px 0;padding:10px 14px;border-radius:14px;background:var(--lump);color:#4a3900;font-weight:700}.fill:empty{display:none}
 section.plain{background:none;box-shadow:none;padding:4px}
 .strip{padding:14px 14px 4px}.li,.mrow{border-radius:0}section .li:first-of-type,.gh+.mrow{border-top:0}
@@ -169,9 +169,9 @@ if(k){while(i+n<12&&key(i+n)===k)n++;
 if([...Array(n)].some((_,j)=>mst(m,i+j)[0]==='late')){const c=m.x.cov[i],w=(c.y>yr?`${c.y%100}년 `:'')+c.m+'월';o.push([i,n,'late',w+' 입금'+(n>1?' '+amtOf(n):''),w]);i+=n;continue}n=1}
 const[c,t]=mst(m,i);if(c==='off')while(i+n<12&&mst(m,i+n)[0]==='off'&&mst(m,i+n)[1]===t)n++;
 o.push([i,n,c,t]);i+=n}return o};
-const amtOf=n=>n*FEE/1e4+'만 원';
+const amtOf=n=>`(${n*FEE/1e4}만)`;
 const span=(i,n)=>n>1?`${i+1}~${i+n}`:`${i+1}`;
-const CK='<svg class="ck" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg>',tx=t=>t==='✓'?CK:esc(t);
+const CK='<svg class="ck" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg>',tx=(t,c)=>t==='✓'?CK:c==='late'?esc(t).replace(/\(.+\)$/,'<b>$&</b>'):esc(t);
 const KEY=[['paid','그달에 냄'],['late','늦게 냄 (한 번에 낸 달은 이어서 표시)'],['un','미납'],['off','부상·출장·가입 전 등']];
 const keyH=()=>`<div class="key">${KEY.map(([c,t])=>`<span><i class="c-${c}">${c==='paid'?CK:''}</i>${t}</span>`).join('')}</div>`;
 const lastPay=m=>{for(let i=11;i>=0;i--)if(m.x.dep[i]){const d=daysOf(m,i+1).at(-1);return`최근 ${d?md(d[0]):i+1+'월'} ${man(m.c[i])}`}return'올해 입금 없음'};
@@ -212,9 +212,9 @@ const okH=({ok,off})=>{const g=[['연납',ok.filter(m=>m.x.type==='year')],['월
 return(ok.length?`<section><h2>${mon}월까지 다 낸 회원 ${ok.length}명</h2>${g.map(([t,l])=>`<p class="lb">${t} ${l.length}명${t==='연납'&&l.some(hasNext)?` <span class="pill c-next">${yr+1}년 연납까지 냄</span>`:''}</p>${names(l)}`).join('')}</section>`:'')+(off.length?`<section><h2>쉬거나 탈퇴한 회원 ${off.length}명</h2>${names(off)}</section>`:'')};
 const monthly=rows=>rows.filter(m=>m.x.type==='bulk'||m.x.type==='mon');
 const memo2=m=>[backText(m),noteFor(m,[])].filter(Boolean).map(esc).join('<br>');
-const matrix=rows=>`<table class="mx"><thead><tr><th class="nm">회원</th>${M12.map(k=>`<th class="${k===mon?'cur':''}">${k}월</th>`).join('')}<th class="tt">합계</th><th class="nt">참고</th></tr></thead><tbody>${monthly(rows).map(m=>`<tr><th><button data-m="${m.row}">${esc(m.n)}</button></th>${runs(m).map(([i,n,c,t])=>`<td class="c-${c}" colspan="${n}">${admin()?`<button ${n>1?`data-m="${m.row}"`:`data-c="${m.row},${i+1}"`} aria-label="${esc(m.n)} ${span(i,n)}월 ${esc(t==='✓'?'냄':t)}">${tx(t)}</button>`:tx(t)}</td>`).join('')}<td class="tt">${sum(m.c)?man(sum(m.c)):'–'}</td><td class="nt">${memo2(m)}</td></tr>`).join('')}</tbody></table>`;
+const matrix=rows=>`<table class="mx"><thead><tr><th class="nm">회원</th>${M12.map(k=>`<th class="${k===mon?'cur':''}">${k}월</th>`).join('')}<th class="tt">합계</th><th class="nt">참고</th></tr></thead><tbody>${monthly(rows).map(m=>`<tr><th><button data-m="${m.row}">${esc(m.n)}</button></th>${runs(m).map(([i,n,c,t])=>`<td class="c-${c}" colspan="${n}">${admin()?`<button ${n>1?`data-m="${m.row}"`:`data-c="${m.row},${i+1}"`} aria-label="${esc(m.n)} ${span(i,n)}월 ${esc(t==='✓'?'냄':t)}">${tx(t,c)}</button>`:tx(t,c)}</td>`).join('')}<td class="tt">${sum(m.c)?man(sum(m.c)):'–'}</td><td class="nt">${memo2(m)}</td></tr>`).join('')}</tbody></table>`;
 /* 휴대폰에서는 막대에 글자가 안 들어가므로 아래에 풀어 씁니다. */
-const lateText=m=>{const l=runs(m).filter(r=>r[2]==='late').map(([i,n,,,w])=>`${w}에 ${span(i,n)}월분${n>1?` ${amtOf(n)}`:''}`);return l.length?`<span class="lt">${esc(l.join(', '))} 냄</span>`:''};
+const lateText=m=>{const l=runs(m).filter(r=>r[2]==='late');return l.length?`<span class="lt">${l.map(([i,n,,,w])=>`<span>${esc(w)} 입금: ${span(i,n)}월분${n>1?` <b>${amtOf(n)}</b>`:''}</span>`).join('')}</span>`:''};
 const mrow=m=>`<button class="mrow" data-m="${m.row}"><b>${esc(m.n)}</b><small>${m.x.unpaid.length?`<span class="due">미납 ${m.x.unpaid.join(', ')}월</span>`:'다 냄'}</small><span class="bar12">${runs(m).map(([i,n,c])=>`<i class="c-${c} ${n===1&&i+1===mon?'on':''}" style="grid-column:span ${n}">${span(i,n)}</i>`).join('')}</span>${lateText(m)}</button>`;
 
 /* 회원명단: 가장 최근 연도의 회원에 회원명단 시트의 직책과 번호를 붙입니다. 탈퇴한 회원은 뺍니다. */
@@ -359,7 +359,7 @@ if(tab){box(0,0,W,140,DEEP);F(50,700);T(`끼리끼리FC ${yr}년 월별 납부�
  KEY.forEach(([k,n])=>{rbox(kx,v,34,30,COL[k][0],8);if(k==='paid')tick(kx+17,v+16,COL[k][1],7);F(25,500);T(n,kx+46,v+16);kx+=46+g.measureText(n).width+36});v+=56;
  M12.forEach((k,i)=>{if(k===mon)rbox(P+NW+CW*i+3,v+4,CW-6,H-14,'#2f7d5b',14);F(27,700);T(k+'월',P+NW+CW*(i+.5),v+H/2-2,k===mon?'#fff':INK,'center')});F(27,700);T('합계',R-8,v+H/2-2,INK,'right');v+=H;
  const ml=monthly(y.members);F(31,700);T(`월납 ${ml.length}명`,P,v-H/2-2);
- ml.forEach(m=>{F(31,700);T(fit(m.n,NW-14),P,v+H/2);runs(m).forEach(([i,n,c,s])=>{const x=P+NW+CW*i;if(c==='no')return;const[b,k]=COL[c];rbox(x+3,v+3,CW*n-6,H-6,b,14);if(s==='✓')tick(x+CW/2,v+H/2,k);else{let z=c==='un'?27:23;const w=c==='un'?700:500;F(z,w);while(g.measureText(s).width>CW*n-12&&z>16)F(--z,w);T(fit(s,CW*n-8),x+CW*n/2,v+H/2+1,k,'center')}});
+ ml.forEach(m=>{F(31,700);T(fit(m.n,NW-14),P,v+H/2);runs(m).forEach(([i,n,c,s])=>{const x=P+NW+CW*i;if(c==='no')return;const[b,k]=COL[c];rbox(x+3,v+3,CW*n-6,H-6,b,14);if(s==='✓')tick(x+CW/2,v+H/2,k);else{let z=c==='un'?27:23;const w=c==='un'?700:500;F(z,w);while(g.measureText(s).width>CW*n-12&&z>16)F(--z,w);const q=c==='late'&&s.match(/^(.+ )(\(.+\))$/);if(q){F(z,700);const bw=g.measureText(q[2]).width;F(z,500);const aw=g.measureText(q[1]).width,x0=x+(CW*n-aw-bw)/2;T(q[1],x0,v+H/2+1,k);F(z,700);T(q[2],x0+aw,v+H/2+1,'#3d2e00')}else T(fit(s,CW*n-8),x+CW*n/2,v+H/2+1,k,'center')}});
  F(27,700);T(sum(m.c)?man(sum(m.c)):'–',R-8,v+H/2,INK,'right');v+=H});
  const yl=y.members.filter(m=>m.x.type==='year');if(yl.length){v+=26;F(31,700);T(`연납 ${yl.length}명`,P,v+18);v+=50;grid(yl,8,60,28,m=>COL[tileC(m)])}
  const lines=[];const bk=y.members.filter(backText);if(yl.some(hasNext))lines.push(`보라색: ${yr+1}년 연납까지 낸 회원`);if(bk.length)lines.push('작년 회비를 올해 낸 회원: '+bk.map(m=>`${m.n} (${backText(m)})`).join(', '));if(S.off.length)lines.push('쉬거나 탈퇴한 회원: '+S.off.map(m=>m.n).join(', '));
