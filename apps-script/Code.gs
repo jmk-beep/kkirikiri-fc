@@ -5,7 +5,7 @@
  * 이름이 _로 끝나는 함수는 브라우저에서 호출할 수 없습니다.
  * 브라우저가 쓰는 입구는 login, api 두 개뿐이고, api는 매번 권한을 확인합니다.
  * 토큰이 없으면 회원(조회만), 총무 비밀번호로 받은 토큰이 있으면 총무(조회와 입력)입니다.
- * 회장과 운영진은 이름을 고르고 운영진 비밀번호를 넣으면 총무처럼 입력합니다. 직책과 비밀번호는 총무만 바꿉니다.
+ * 회장과 운영진은 이름을 고르고 운영진 비밀번호를 넣으면 회원 명단만 고칠 수 있습니다. 수입과 지출은 총무만 입력합니다.
  * 명단 비밀번호로 받은 토큰이 있으면 회원 명단의 핸드폰 번호까지 봅니다.
  */
 const LEDGER = '모임상세';
@@ -83,7 +83,7 @@ const KINDS_ = {
 };
 const STAFF_ = /^(회장|부회장|총무|운영진)$/;
 
-/** 회원명단 시트에 회장이나 운영진으로 적혀 있는지. 직책을 지우면 바로 입력할 수 없게 됩니다. */
+/** 회원명단 시트에 회장이나 운영진으로 적혀 있는지. 직책을 지우면 바로 명단을 고칠 수 없게 됩니다. */
 function isStaff_(n) {
   const sh = book_().getSheetByName(PEOPLE), last = sh ? sh.getLastRow() : 0;
   return last > 1 && sh.getRange(2, 1, last - 1, 2).getDisplayValues().some((r) => r[0].trim() === n && STAFF_.test(r[1].trim()));
@@ -133,8 +133,7 @@ function api(token, action, arg) {
   if (action === 'load') return load_(role, auth.who);
   const fn = Object.prototype.hasOwnProperty.call(WRITES_, action) && WRITES_[action];
   if (!fn) throw new Error('알 수 없는 요청입니다.');
-  if (role !== 'admin' && role !== 'staff') throw new Error('총무와 운영진만 입력할 수 있습니다.');
-  if (role !== 'admin' && action === 'code') throw new Error('비밀번호는 총무만 바꿀 수 있습니다.');
+  if (role !== 'admin' && !(role === 'staff' && (action === 'person' || action === 'undo'))) throw new Error('총무만 입력할 수 있습니다.');
   const lock = LockService.getScriptLock();
   if (!lock.tryLock(20000)) throw new Error('다른 입력을 처리하고 있습니다. 잠시 뒤 다시 해 주세요.');
   try {
@@ -262,7 +261,7 @@ function readPeople_(role, years) {
 /* ---------- 쓰기 ---------- */
 
 /** arg: {n, job, tel, memo} : 회원 명단에 적습니다. 시트가 없으면 만듭니다. */
-function person_(arg, ops, role) {
+function person_(arg, ops) {
   const n = text_(arg.n, 20), tel = tel_(arg.tel);
   if (!n) throw new Error('이름을 적어 주세요.');
   if (tel && !/^0\d{1,2}-\d{3,4}-\d{4}$/.test(tel)) throw new Error('핸드폰 번호를 확인해 주세요.');
@@ -273,8 +272,6 @@ function person_(arg, ops, role) {
   }
   const names = sh.getRange(1, 1, sh.getLastRow(), 1).getDisplayValues().map((r) => r[0].trim());
   let r = names.indexOf(n, 1) + 1;
-  // 직책이 곧 입력 권한이므로 총무만 바꿉니다.
-  if (role !== 'admin' && text_(arg.job, 10) !== (r ? sh.getRange(r, 2).getDisplayValues()[0][0].trim() : '')) throw new Error('직책은 총무만 바꿀 수 있습니다.');
   if (!r) { sh.appendRow([n]); r = sh.getLastRow(); }
   sh.getRange(r, 2, 1, 3).setNumberFormat('@');
   put_(ops, sh, r, 2, text_(arg.job, 10));
@@ -283,7 +280,7 @@ function person_(arg, ops, role) {
   return '회원 명단 수정: ' + n;
 }
 
-/** arg: {code, kind} : club은 회원이 핸드폰 번호를 볼 때, staff는 회장과 운영진이 입력할 때 쓰는 비밀번호 */
+/** arg: {code, kind} : club은 회원이 핸드폰 번호를 볼 때, staff는 회장과 운영진이 명단을 고칠 때 쓰는 비밀번호 */
 function code_(arg) {
   const code = String(arg.code || '').trim(), p = PropertiesService.getScriptProperties();
   if (!/^\d{4}$/.test(code)) throw new Error('숫자 4자리여야 합니다.');
@@ -514,10 +511,11 @@ function year_(arg) {
   return y + '년 시트를 만들었습니다' + (gone ? ' (탈퇴 회원 ' + gone + '명 제외)' : '');
 }
 
-function undo_(arg) {
+function undo_(arg, _, role) {
   const cache = CacheService.getScriptCache(), key = 'undo:' + arg.id, s = cache.get(key);
   if (!s) throw new Error('되돌릴 수 있는 시간이 지났습니다. 시트에서 직접 고쳐 주세요.');
   const ops = JSON.parse(s).reverse();
+  if (role === 'staff' && ops.some((o) => o.s !== PEOPLE)) throw new Error('총무만 되돌릴 수 있습니다.');
   const cell = (o) => book_().getSheetByName(o.s).getRange(o.r, o.c);
   const now = (o) => (o.k ? cell(o).getNote() : raw_(cell(o)));
   const seen = {};
