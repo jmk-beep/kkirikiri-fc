@@ -74,6 +74,7 @@ section,.hero{margin:12px;padding:20px 18px;background:#fff;border:0;border-radi
 #lw{width:100%;min-height:52px;padding:0 12px;margin-bottom:12px;border:1px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);font:inherit}
 .club{display:flex;gap:8px;margin-top:12px}.club input{margin:0;flex:1;min-width:0}.club .btn{margin:0;padding:0 18px;white-space:nowrap}
 .lt{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:2px 18px;font-size:15px;color:var(--lateink);font-weight:500}.lt span{white-space:nowrap}.mrow .lt b{font-size:15px}.mx .c-late b{color:#3d2e00}.mx td.c-late[colspan]:not([colspan='1']){font-size:16px;letter-spacing:0}.mrow{padding:13px 0}
+.steps{margin:8px 0 0;padding-left:1.4em}.steps li{padding:5px 0}.lk{display:grid;place-content:center;text-decoration:none}
 .fill{margin:8px 0;padding:10px 14px;border-radius:14px;background:var(--lump);color:#4a3900;font-weight:700}.fill:empty{display:none}
 section.plain{background:none;box-shadow:none;padding:4px}
 .strip{padding:14px 14px 4px}.li,.mrow{border-radius:0}section .li:first-of-type,.gh+.mrow{border-top:0}
@@ -226,6 +227,19 @@ const personForm=n=>{const p=people().find(p=>p.n===n);open(`<form><h2>${esc(n)}
 dlg.querySelectorAll('[data-val]').forEach(b=>b.onclick=()=>$('jb').value=b.dataset.val);
 $('tel').oninput=e=>{const d=e.target.value.replace(/\D/g,'').slice(0,11);e.target.value=d.length>7?d.replace(/^(\d{3})(\d+)(\d{4})$/,'$1-$2-$3'):d};
 dlg.querySelector('form').onsubmit=e=>{e.preventDefault();send('person',{n,job:$('jb').value,tel:$('tel').value,memo:$('mm').value},e.submitter)}};
+/* 홈 화면에 설치: 브라우저가 설치 창을 띄울 수 있으면 버튼을, 아니면 기기에 맞는 방법을 보여 줍니다. */
+let ask=null;
+const UA=navigator.userAgent,isApp=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const isIOS=/iPhone|iPad|iPod/.test(UA)||/Macintosh/.test(UA)&&navigator.maxTouchPoints>1;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;if(D&&tab==='more'&&!$('app').hidden)render()});
+addEventListener('appinstalled',()=>{ask=null;toast('앱을 설치했습니다');if(D&&tab==='more')render()});
+const installH=()=>{if(isApp())return'';const li=a=>`<ol class="steps">${a.map(x=>`<li>${x}</li>`).join('')}</ol>`;
+const how=/KAKAOTALK/i.test(UA)?`<p class="mute">카카오톡 안에서는 설치할 수 없습니다. 먼저 인터넷 앱으로 열어 주세요.</p><a class="btn pri wide lk" href="kakaotalk://web/openExternal?url=${encodeURIComponent(location.origin+location.pathname)}">인터넷 앱으로 열기</a>`
+:ask?'<p class="mute">홈 화면에 아이콘이 생기고, 주소창 없이 앱처럼 열립니다.</p><button class="btn pri wide" data-a="install">앱 설치하기</button>'
+:isIOS?li(['Safari에서 이 화면을 엽니다.','<b>공유</b> 버튼(네모에서 위로 나가는 화살표)을 누릅니다.','<b>홈 화면에 추가</b>를 누르고 <b>추가</b>를 누릅니다.'])
+:/Android/.test(UA)?li(['Chrome이나 삼성 인터넷에서 이 화면을 엽니다.','<b>메뉴</b>(점 세 개 또는 줄 세 개)를 누릅니다.','<b>앱 설치</b>나 <b>홈 화면에 추가</b>를 누릅니다.'])
+:li(['Chrome이나 Edge에서 이 화면을 엽니다.','주소창 오른쪽의 <b>설치</b> 아이콘을 누릅니다.']);
+return`<section><h2>앱으로 설치하기</h2>${how}</section>`};
 const pages={
 home(){const y=Y();return PC.matches?`<div class="g2"><div>${heroH(y)+statH(y)+nowH(y)}</div><div>${dueH(y)+ledH(4)}</div></div>`:heroH(y)+nowH(y)+dueH(y)+statH(y)},
 pay(){const y=Y();if(sub==='etc')return segH(y)+etcH(y);const rows=y.members.filter(m=>m.n.includes(find)),g=stat(rows);
@@ -249,7 +263,7 @@ return top+`<section><h2>회원명단 ${act.length}명</h2><div class="pps">${ac
 more(){const last=D.years.at(-1).y,next=last+1,can=admin()&&(last<TY||last===TY&&TM===12);
 return`<section><h2>${D.role==='staff'?esc(D.who)+' 님으로':admin()?'총무로':'회원으로'} 보고 있습니다</h2><p class="mute">${D.role==='staff'?'[회원명단]에서 직책과 핸드폰 번호를 고칠 수 있습니다. 수입과 지출은 총무만 입력합니다.':admin()?'입력한 내용은 구글시트에 바로 저장되고, 시트의 "앱 기록" 탭에 남습니다.':'조회만 할 수 있습니다. 입력은 총무만 합니다.'}</p>
 <button class="btn wide" data-a="reload">새로고침</button>${can?`<button class="btn pri wide" data-a="year" data-y="${next}">${next}년 시트 만들기</button>`:''}
-${D.url?`<a class="btn wide" style="display:grid;place-content:center;text-decoration:none;color:inherit" href="${esc(D.url)}">구글시트 열기</a>`:''}${roster()?'<button class="btn wide" data-a="logout">로그아웃</button>':'<button class="btn wide" data-a="login">총무·운영진 로그인</button>'}</section>${admin()&&'staff'in D?`<section><h2>운영진 비밀번호</h2><p class="mute">${D.staff?'회장과 운영진은 이름을 고르고 이 비밀번호를 입력하면 회원명단을 고칠 수 있습니다.':'비밀번호를 정해 회장과 운영진에게 알려 주면 회원명단을 고칠 수 있습니다.'} 수입과 지출은 총무만 입력합니다. 누가 고쳤는지는 "앱 기록" 탭에 남습니다.</p><button class="btn wide" data-a="staff">${D.staff?'비밀번호 바꾸기':'비밀번호 정하기'}</button></section>`:''}`}};
+${D.url?`<a class="btn wide" style="display:grid;place-content:center;text-decoration:none;color:inherit" href="${esc(D.url)}">구글시트 열기</a>`:''}${roster()?'<button class="btn wide" data-a="logout">로그아웃</button>':'<button class="btn wide" data-a="login">총무·운영진 로그인</button>'}</section>${admin()&&'staff'in D?`<section><h2>운영진 비밀번호</h2><p class="mute">${D.staff?'회장과 운영진은 이름을 고르고 이 비밀번호를 입력하면 회원명단을 고칠 수 있습니다.':'비밀번호를 정해 회장과 운영진에게 알려 주면 회원명단을 고칠 수 있습니다.'} 수입과 지출은 총무만 입력합니다. 누가 고쳤는지는 "앱 기록" 탭에 남습니다.</p><button class="btn wide" data-a="staff">${D.staff?'비밀번호 바꾸기':'비밀번호 정하기'}</button></section>`:''}`+installH()}};
 
 const clubIn=async e=>{e.preventDefault();const b=e.submitter;if(b)b.disabled=true;$('ce').textContent='확인하는 중…';
 try{const r=await call('login',$('cc').value,'club');store.set(r.token);take(await call('api',r.token,'load'))}catch(x){if($('ce'))$('ce').textContent=x.message;else toast(x.message)}finally{if(b)b.disabled=false}};
@@ -325,6 +339,7 @@ const paid=typeof v==='number'&&v>0,dt=paid?$('date').value:'';if(dt!==day||days
 const opts=l=>l.map(x=>`<option>${esc(x.n)}</option>`).join('');
 const codeForm=(kind,t,d)=>{open(`<form><h2>${t}</h2><p class="mute" style="margin-top:8px">${d}</p><label for="cn">새 비밀번호</label><input id="cn" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required autocomplete="off">${end.replace('시트에 저장','저장')}</form>`);dlg.querySelector('form').onsubmit=e=>{e.preventDefault();send('code',{code:$('cn').value,kind},e.submitter)}};
 const acts={
+async install(){const e=ask;ask=null;if(e){e.prompt();try{await e.userChoice}catch{}}render()},
 club(){codeForm('club','회원명단 비밀번호','단톡방에 알려 줄 숫자 4자리입니다. 다른 비밀번호와 다르게 정해 주세요. 바꾸면 회원들은 새 비밀번호를 다시 입력해야 합니다.')},
 staff(){codeForm('staff','운영진 비밀번호','회장과 운영진에게만 알려 줄 숫자 4자리입니다. 다른 비밀번호와 다르게 정해 주세요. 바꾸면 회장과 운영진은 다시 로그인해야 합니다.')},
 expense(){const p=x=>String(x).padStart(2,'0'),def=yr===TY?`${TY}-${p(TM)}-${p(now.getDate())}`:`${yr}-12-31`;
