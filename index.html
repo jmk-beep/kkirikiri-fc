@@ -93,7 +93,7 @@ main{max-width:1500px;padding:28px 32px}section{padding:0 0 28px;border:0}
 .tools{display:flex;gap:16px;align-items:center;flex-wrap:wrap;padding:0 0 14px}.tools input{width:220px;margin:0}
 .mx{border-collapse:collapse;width:100%;table-layout:fixed;font-variant-numeric:tabular-nums}.mx th,.mx td{border:1px solid var(--line);height:40px;padding:0;text-align:center;font-size:16px}
 .mx thead th{position:sticky;top:73px;background:var(--bg);z-index:1}.mx thead button{width:100%;height:42px;border:0;background:none;font-weight:700}.mx thead [aria-pressed=true]{background:var(--deep);color:#fff}
-.mx .nm{width:84px}.mx .tt{width:70px;padding-right:10px;text-align:end;font-weight:700}.mx .nt{width:190px;font-size:14px;padding:0 8px;text-align:start}
+.mx .nm{width:84px}.mx .tt{width:70px;padding-right:10px;text-align:end;font-weight:700}.mx .nt{width:204px;font-size:15px;padding:0 8px;text-align:start}
 .mx td>button,.mx th>button{width:100%;min-height:40px;color:inherit;border:0;background:none;padding:0;font-weight:inherit}.mx td button:hover,.mx tbody th button:hover{outline:2px solid var(--bar);outline-offset:-2px}
 .mx .paid{background:var(--soft);color:var(--softink);font-weight:700}.mx .lab{color:var(--mute);font-size:14px}.mx .un{background:var(--duebg);color:#7d1623;font-weight:700}
 .ow{grid-template-columns:minmax(120px,1fr) minmax(0,2fr) auto auto}.ow .who,.ow>.due,.ow .mons,.ow .pb{grid-area:auto}.h h2{font-size:24px}.tools{justify-content:start;margin:0;gap:12px}.tools input{order:0;flex-basis:auto}.tools .btn{background:var(--soft);text-decoration:none}.bts{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}.foot{margin:0 4px 20px}.mx .cur{background:var(--deep);color:#fff}.mx thead .cur{border-radius:10px!important}.names{grid-template-columns:repeat(auto-fill,minmax(108px,1fr))}
@@ -164,7 +164,7 @@ const KEY=[['paid','그달에 냄'],['late','나중에 냄'],['un','미납'],['o
 const keyH=()=>`<div class="key">${KEY.map(([c,t])=>`<span><i class="c-${c}">${c==='paid'?CK:''}</i>${t}</span>`).join('')}</div>`;
 const lastPay=m=>{for(let i=11;i>=0;i--)if(m.x.dep[i]){const d=daysOf(m,i+1).at(-1);return`최근 ${d?md(d[0]):i+1+'월'} ${man(m.c[i])}`}return'올해 입금 없음'};
 /* 올해 낸 작년 회비 */
-const backText=m=>m.x.dep.map((d,i)=>{const p=d?d.list.filter(l=>l[0]<yr).map(l=>l[1]):[];return p.length?`${i+1}월에 작년 ${monthsText(p)}분`:''}).filter(Boolean).join(', ');
+const backText=m=>m.x.dep.map((d,i)=>{const p=d?d.list.filter(l=>l[0]<yr).map(l=>l[1]):[];return p.length?`${i+1}월에 작년 ${p.join(',')}월분 납부`:''}).filter(Boolean).join(', ');
 
 /* 화면 조각 */
 const tot=y=>({fee:sum(y.members.flatMap(m=>m.c)),inc:sum(y.inc.flatMap(m=>m.c)),exp:sum(y.exp.flatMap(m=>m.c)),k:months(y)||1});
@@ -198,8 +198,8 @@ const names=l=>`<div class="names">${l.map(m=>`<button class="c-${m.x.type==='of
 const okH=({ok,off})=>{const g=[['연납',ok.filter(m=>m.x.type==='year')],['월납',ok.filter(m=>m.x.type!=='year')]].filter(x=>x[1].length);
 return(ok.length?`<section><h2>${mon}월까지 다 낸 회원 ${ok.length}명</h2>${g.map(([t,l])=>`<p class="lb">${t} ${l.length}명${t==='연납'&&l.some(hasNext)?` <span class="pill c-next">${yr+1}년 연납까지 냄</span>`:''}</p>${names(l)}`).join('')}</section>`:'')+(off.length?`<section><h2>쉬거나 탈퇴한 회원 ${off.length}명</h2>${names(off)}</section>`:'')};
 const byType=rows=>TYPES.slice(0,2).map(([k,t,d])=>[t,d,rows.filter(m=>m.x.type===k)]).filter(g=>g[2].length);
-const memo2=m=>[backText(m),noteFor(m,[])].filter(Boolean).join(' / ');
-const matrix=rows=>`<table class="mx"><thead><tr><th class="nm">회원</th>${M12.map(k=>`<th class="${k===mon?'cur':''}">${k}월</th>`).join('')}<th class="tt">합계</th><th class="nt">참고</th></tr></thead>${byType(rows).map(([t,d,l])=>`<tbody><tr class="grp"><th colspan="15">${t} ${l.length}명<small>${d}</small></th></tr>${l.map(m=>`<tr><th><button data-m="${m.row}">${esc(m.n)}</button></th>${runs(m).map(([i,n,c,t])=>`<td class="c-${c}" colspan="${n}">${admin()?`<button ${n>1?`data-m="${m.row}"`:`data-c="${m.row},${i+1}"`} aria-label="${esc(m.n)} ${i+1}월 ${esc(t==='✓'?'냄':t)}">${tx(t)}</button>`:tx(t)}</td>`).join('')}<td class="tt">${sum(m.c)?man(sum(m.c)):'–'}</td><td class="nt">${esc(memo2(m))}</td></tr>`).join('')}</tbody>`).join('')}</table>`;
+const memo2=m=>[backText(m),noteFor(m,[])].filter(Boolean).map(esc).join('<br>');
+const matrix=rows=>`<table class="mx"><thead><tr><th class="nm">회원</th>${M12.map(k=>`<th class="${k===mon?'cur':''}">${k}월</th>`).join('')}<th class="tt">합계</th><th class="nt">참고</th></tr></thead>${byType(rows).map(([t,d,l])=>`<tbody><tr class="grp"><th colspan="15">${t} ${l.length}명<small>${d}</small></th></tr>${l.map(m=>`<tr><th><button data-m="${m.row}">${esc(m.n)}</button></th>${runs(m).map(([i,n,c,t])=>`<td class="c-${c}" colspan="${n}">${admin()?`<button ${n>1?`data-m="${m.row}"`:`data-c="${m.row},${i+1}"`} aria-label="${esc(m.n)} ${i+1}월 ${esc(t==='✓'?'냄':t)}">${tx(t)}</button>`:tx(t)}</td>`).join('')}<td class="tt">${sum(m.c)?man(sum(m.c)):'–'}</td><td class="nt">${memo2(m)}</td></tr>`).join('')}</tbody>`).join('')}</table>`;
 const mrow=m=>`<button class="mrow" data-m="${m.row}"><b>${esc(m.n)}</b><small>${m.x.unpaid.length?`<span class="due">미납 ${m.x.unpaid.join(', ')}월</span>`:'다 냄'}</small><span class="bar12">${M12.map((k,i)=>`<i class="c-${mst(m,i)[0]} ${k===mon?'on':''}">${k}</i>`).join('')}</span></button>`;
 
 const pages={
