@@ -79,7 +79,7 @@ section.plain{background:none;box-shadow:none;padding:4px}
 .names button{border-radius:16px}.split{gap:0;height:22px;border-radius:99px;overflow:hidden;background:var(--off)}.now button{border-radius:18px;padding:12px 4px}.now .c-no{border:0;background:var(--off);color:var(--ink)}
 .cell{border:0;border-radius:16px}.cell.c-no{background:var(--page)}.dep .c-lump{border-radius:99px;padding:0 12px}.key i{border-radius:7px;border:0}.row i{border-radius:99px}
 dialog{border-radius:28px 28px 0 0}dialog::backdrop{background:#26332d70}#toast{border-radius:18px;background:#26332d;color:#fff}.shot{border-radius:18px}
-nav{box-shadow:0 -2px 12px #26332d12;border:0}nav button{border-top:0}@media(max-width:999px){nav button{border-radius:18px;margin:6px;min-height:52px}nav [aria-pressed=true]{background:var(--soft)}}.hero .num{letter-spacing:-.03em}
+nav{box-shadow:0 -2px 12px #26332d12;border:0}nav button{border-top:0}@media(max-width:999px){nav button{border-radius:18px;margin:6px 3px;padding:0;min-height:52px;white-space:nowrap}nav [aria-pressed=true]{background:var(--soft)}}.hero .num{letter-spacing:-.03em}
 @media(prefers-reduced-motion:reduce){.roll .mv{animation:none;transform:translateX(64px)}.roll .sp{animation:none}}
 header h1{display:flex;align-items:center;gap:9px}header h1 svg{width:28px;height:28px}
 /* PC */
@@ -195,7 +195,8 @@ return{old:on.filter(old).sort((a,b)=>u(b).length-u(a).length),now:on.filter(m=>
 const dueOf=l=>l.reduce((a,m)=>a+m.x.unpaid.length,0)*FEE;
 const payBtn=m=>admin()?`<button class="pb" data-p="${m.row}" aria-label="${esc(m.n)} 입금 기록">입금</button>`:'';
 const oldH=l=>l.length?`<section><div class="h"><h2>회비가 밀린 회원 ${l.length}명</h2><b class="due">${won(dueOf(l))}</b></div>${l.map(m=>`<div class="ow"><button class="who" data-m="${m.row}"><b>${esc(m.n)}</b><small>${esc(lastPay(m))}</small></button><span class="mons">${m.x.unpaid.map(k=>`<i>${k}월</i>`).join('')}</span><b class="due">${won(m.x.unpaid.length*FEE)}</b>${payBtn(m)}</div>`).join('')}</section>`:'';
-const nowOnly=l=>l.length?`<section><div class="h"><h2>${mon}월분만 남은 회원 ${l.length}명</h2><b class="mute">각 ${won(FEE)}</b></div><div class="bts">${l.map(m=>`<div class="bt"><button data-m="${m.row}">${esc(m.n)}<small>${esc(lastPay(m))}</small></button>${payBtn(m)}</div>`).join('')}</div></section>`:'';
+/* 이번 달만 안 낸 회원. 이름으로 찾을 때만 보입니다. */
+const nowOnly=l=>l.length?`<section><div class="h"><h2>${mon}월 미납 ${l.length}명</h2><b class="mute">각 ${won(FEE)}</b></div><div class="bts">${l.map(m=>`<div class="bt"><button data-m="${m.row}">${esc(m.n)}<small>${esc(lastPay(m))}</small></button>${payBtn(m)}</div>`).join('')}</div></section>`:'';
 const tileC=m=>hasNext(m)?'next':m.x.type==='year'?'yr':'paid';
 const names=l=>`<div class="names">${l.map(m=>`<button class="c-${m.x.type==='off'?'off':tileC(m)}" data-m="${m.row}">${esc(m.n)}</button>`).join('')}</div>`;
 const okH=({ok,off})=>{const g=[['연납',ok.filter(m=>m.x.type==='year')],['월납',ok.filter(m=>m.x.type!=='year')]].filter(x=>x[1].length);
@@ -219,7 +220,7 @@ home(){const y=Y();return PC.matches?`<div class="g2"><div>${heroH(y)+statH(y)+n
 pay(){const y=Y();if(sub==='etc')return segH(y)+etcH(y);const rows=y.members.filter(m=>m.n.includes(find)),g=stat(rows);
 const tools=`<div class="tools"><div class="chips">${[['now','한눈에 보기'],['tab','월별 표']].map(([k,t])=>`<button class="chip" data-w="${k}" aria-pressed="${k===vw}">${t}</button>`).join('')}</div><input id="find" type="search" placeholder="이름 검색" aria-label="이름 검색" value="${esc(find)}">${admin()?'<button class="btn" data-a="member">회원 추가</button>':''}</div>`;
 let h;if(!rows.length)h='<section><p class="mute">해당하는 회원이 없습니다.</p></section>';
-else if(vw==='now'){const a=oldH(g.old),b=nowOnly(g.now);h=(PC.matches&&a&&b?`<div class="g2"><div>${a}</div><div>${b}</div></div>`:a+b)+okH(g)}
+else if(vw==='now'){const a=oldH(g.old),b=find?nowOnly(g.now):'';h=a+b+okH(g)||'<section><p class="mute">[월별 표]에서 볼 수 있습니다.</p></section>'}
 else{const ml=monthly(rows),yl=rows.filter(m=>m.x.type==='year');h=(ml.length?`<section><h2>월납 ${ml.length}명</h2>${keyH()}${PC.matches?matrix(rows):ml.map(mrow).join('')}</section>`:'')
 +(yl.length?`<section><h2>연납 ${yl.length}명</h2><p class="mute">1년치를 한 번에 냈습니다.</p>${names(yl)}</section>`:'')+(g.off.length?`<section><h2>쉬거나 탈퇴한 회원 ${g.off.length}명</h2>${names(g.off)}</section>`:'')}
 return segH(y)+tools+`<div id="rows">${h}</div><p class="mute foot">회비는 3만원을 한 달분으로 보고, 가장 오래 밀린 달부터 채웁니다. 이름을 누르면 입금 내역이 나옵니다.</p>`},
