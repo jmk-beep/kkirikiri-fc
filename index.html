@@ -241,7 +241,8 @@ const how=/KAKAOTALK/i.test(UA)?`<p class="mute">카카오톡 안에서는 설�
 :li(['Chrome이나 Edge에서 이 화면을 엽니다.','주소창 오른쪽의 <b>설치</b> 아이콘을 누릅니다.']);
 return`<section><h2>앱으로 설치하기</h2>${how}</section>`};
 /* 삼성 인터넷은 다크 모드에서 color-scheme을 무시하고 색을 바꿉니다. 페이지에서 막거나 알아낼 수 없어 방법을 안내합니다. */
-const SAM=/SamsungBrowser/.test(UA);
+const SAM=/SamsungBrowser/.test(UA)||((navigator.userAgentData||{}).brands||[]).some(b=>/Samsung/.test(b.brand));
+const via=()=>/KAKAOTALK/i.test(UA)?'카카오톡':SAM?'삼성 인터넷':/EdgA?\//.test(UA)?'Edge':/Whale|NAVER/.test(UA)?'네이버':/Chrome\//.test(UA)?'Chrome':/Safari/.test(UA)?'Safari':'기타';
 const seen=()=>{try{return localStorage.getItem('kkdark')}catch{return 1}};
 const darkH=home=>!SAM||home&&seen()?'':`<section><h2>화면이 어둡게 보이나요?</h2><p class="mute">삼성 인터넷은 다크 모드에서 앱 색을 바꿉니다. Chrome으로 열면 원래 색으로 보입니다.</p>
 <a class="btn pri wide lk" href="intent://${location.host+location.pathname}#Intent;scheme=https;package=com.android.chrome;end">Chrome으로 열기</a>
@@ -269,7 +270,7 @@ return top+`<section><h2>회원명단 ${act.length}명</h2><div class="pps">${ac
 more(){const last=D.years.at(-1).y,next=last+1,can=admin()&&(last<TY||last===TY&&TM===12);
 return`<section><h2>${D.role==='staff'?esc(D.who)+' 님으로':admin()?'총무로':'회원으로'} 보고 있습니다</h2><p class="mute">${D.role==='staff'?'[회원명단]에서 직책과 핸드폰 번호를 고칠 수 있습니다. 수입과 지출은 총무만 입력합니다.':admin()?'입력한 내용은 구글시트에 바로 저장되고, 시트의 "앱 기록" 탭에 남습니다.':'조회만 할 수 있습니다. 입력은 총무만 합니다.'}</p>
 <button class="btn wide" data-a="reload">새로고침</button>${can?`<button class="btn pri wide" data-a="year" data-y="${next}">${next}년 시트 만들기</button>`:''}
-${D.url?`<a class="btn wide" style="display:grid;place-content:center;text-decoration:none;color:inherit" href="${esc(D.url)}">구글시트 열기</a>`:''}${roster()?'<button class="btn wide" data-a="logout">로그아웃</button>':'<button class="btn wide" data-a="login">총무·운영진 로그인</button>'}</section>${admin()&&'staff'in D?`<section><h2>운영진 비밀번호</h2><p class="mute">${D.staff?'회장과 운영진은 이름을 고르고 이 비밀번호를 입력하면 회원명단을 고칠 수 있습니다.':'비밀번호를 정해 회장과 운영진에게 알려 주면 회원명단을 고칠 수 있습니다.'} 수입과 지출은 총무만 입력합니다. 누가 고쳤는지는 "앱 기록" 탭에 남습니다.</p><button class="btn wide" data-a="staff">${D.staff?'비밀번호 바꾸기':'비밀번호 정하기'}</button></section>`:''}`+darkH()+installH()}};
+${D.url?`<a class="btn wide" style="display:grid;place-content:center;text-decoration:none;color:inherit" href="${esc(D.url)}">구글시트 열기</a>`:''}${roster()?'<button class="btn wide" data-a="logout">로그아웃</button>':'<button class="btn wide" data-a="login">총무·운영진 로그인</button>'}</section>${admin()&&'staff'in D?`<section><h2>운영진 비밀번호</h2><p class="mute">${D.staff?'회장과 운영진은 이름을 고르고 이 비밀번호를 입력하면 회원명단을 고칠 수 있습니다.':'비밀번호를 정해 회장과 운영진에게 알려 주면 회원명단을 고칠 수 있습니다.'} 수입과 지출은 총무만 입력합니다. 누가 고쳤는지는 "앱 기록" 탭에 남습니다.</p><button class="btn wide" data-a="staff">${D.staff?'비밀번호 바꾸기':'비밀번호 정하기'}</button></section>`:''}`+darkH()+installH()+`<p class="mute" style="text-align:center;padding:14px">사용 중: ${via()}${isApp()?' (설치한 앱)':''}</p>`}};
 
 const clubIn=async e=>{e.preventDefault();const b=e.submitter;if(b)b.disabled=true;$('ce').textContent='확인하는 중…';
 try{const r=await call('login',$('cc').value,'club');store.set(r.token);take(await call('api',r.token,'load'))}catch(x){if($('ce'))$('ce').textContent=x.message;else toast(x.message)}finally{if(b)b.disabled=false}};
@@ -358,7 +359,8 @@ member(){open(`<form><h2>${yr}년 회원 추가</h2><label for="nm">이름</labe
 dlg.querySelector('form').onsubmit=e=>{e.preventDefault();send('member',{y:yr,n:$('nm').value,m:+$('im').value},e.submitter)}},
 year(b){const y=+b.dataset.y;open(`<form><h2>${y}년 시트를 만들까요?</h2><p style="margin-top:10px">${y-1}년 시트를 복사해 금액을 비우고, 잔액은 자동으로 이어지게 합니다. 탈퇴 회원은 빼고 휴면 회원은 휴면으로 둡니다. ${y-1}년 시트는 바뀌지 않습니다.</p>${end.replace('시트에 저장','만들기')}</form>`);dlg.querySelector('form').onsubmit=e=>{e.preventDefault();send('year',{y},e.submitter)}},
 async copy(){const t=notice(Y().members.filter(m=>m.x.unpaid.length));try{await navigator.clipboard.writeText(t);toast('안내 문구를 복사했습니다')}catch{open(`<div class="dlg"><h2>안내 문구</h2><p class="mute">길게 눌러 복사해 주세요.</p><p style="white-space:pre-wrap;user-select:all;margin-top:12px">${esc(t)}</p><button class="btn wide" data-x>닫기</button></div>`)}},
-async reload(b){b.disabled=true;try{take(await call('api',store.get()||'','load'));toast('최신 내용입니다')}catch(e){if(!fail(e))toast(e.message)}finally{b.disabled=false}},
+/* 회비 내용뿐 아니라 앱 화면도 최신으로 받습니다. */
+async reload(b){b.disabled=true;try{const r=await fetch(location.pathname,{cache:'reload'});if(!r.ok)throw 0;location.reload()}catch{b.disabled=false;toast('인터넷 연결을 확인해 주세요')}},
 logout(){store.set('');tab='home';boot()},viewer(){store.set('');boot()},login(){gate(D.staff?'총무와 운영진만 로그인하면 됩니다.':'총무만 로그인하면 됩니다.');$('code').focus()}};
 
 /* 공지 이미지: 화면 캡처 대신 캔버스에 직접 그립니다. 항상 밝은 색입니다. */
