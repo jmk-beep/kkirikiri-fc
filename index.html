@@ -166,9 +166,10 @@ return typeof v==='number'||v===''?['no','']:/납/.test(v)?['paid','✓']:['off'
 const runs=m=>{const o=[],key=i=>{const c=m.x.cov[i];return c&&!c.annual?c.y*12+c.m:0};
 for(let i=0;i<12;){const k=key(i);let n=1;
 if(k){while(i+n<12&&key(i+n)===k)n++;
-if([...Array(n)].some((_,j)=>mst(m,i+j)[0]==='late')){const c=m.x.cov[i];o.push([i,n,'late',(c.y>yr?`${c.y%100}년 `:'')+c.m+'월 입금']);i+=n;continue}n=1}
+if([...Array(n)].some((_,j)=>mst(m,i+j)[0]==='late')){const c=m.x.cov[i],w=(c.y>yr?`${c.y%100}년 `:'')+c.m+'월';o.push([i,n,'late',w+' 입금'+(n>1?' '+amtOf(n):''),w]);i+=n;continue}n=1}
 const[c,t]=mst(m,i);if(c==='off')while(i+n<12&&mst(m,i+n)[0]==='off'&&mst(m,i+n)[1]===t)n++;
 o.push([i,n,c,t]);i+=n}return o};
+const amtOf=n=>n*FEE/1e4+'만 원';
 const span=(i,n)=>n>1?`${i+1}~${i+n}`:`${i+1}`;
 const CK='<svg class="ck" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg>',tx=t=>t==='✓'?CK:esc(t);
 const KEY=[['paid','그달에 냄'],['late','늦게 냄 (한 번에 낸 달은 이어서 표시)'],['un','미납'],['off','부상·출장·가입 전 등']];
@@ -213,7 +214,7 @@ const monthly=rows=>rows.filter(m=>m.x.type==='bulk'||m.x.type==='mon');
 const memo2=m=>[backText(m),noteFor(m,[])].filter(Boolean).map(esc).join('<br>');
 const matrix=rows=>`<table class="mx"><thead><tr><th class="nm">회원</th>${M12.map(k=>`<th class="${k===mon?'cur':''}">${k}월</th>`).join('')}<th class="tt">합계</th><th class="nt">참고</th></tr></thead><tbody>${monthly(rows).map(m=>`<tr><th><button data-m="${m.row}">${esc(m.n)}</button></th>${runs(m).map(([i,n,c,t])=>`<td class="c-${c}" colspan="${n}">${admin()?`<button ${n>1?`data-m="${m.row}"`:`data-c="${m.row},${i+1}"`} aria-label="${esc(m.n)} ${span(i,n)}월 ${esc(t==='✓'?'냄':t)}">${tx(t)}</button>`:tx(t)}</td>`).join('')}<td class="tt">${sum(m.c)?man(sum(m.c)):'–'}</td><td class="nt">${memo2(m)}</td></tr>`).join('')}</tbody></table>`;
 /* 휴대폰에서는 막대에 글자가 안 들어가므로 아래에 풀어 씁니다. */
-const lateText=m=>{const l=runs(m).filter(r=>r[2]==='late').map(([i,n,,t])=>`${t.replace('입금','')}에 ${span(i,n)}월분`.replace(' 에','에'));return l.length?`<span class="lt">${esc(l.join(', '))} 냄</span>`:''};
+const lateText=m=>{const l=runs(m).filter(r=>r[2]==='late').map(([i,n,,,w])=>`${w}에 ${span(i,n)}월분${n>1?` ${amtOf(n)}`:''}`);return l.length?`<span class="lt">${esc(l.join(', '))} 냄</span>`:''};
 const mrow=m=>`<button class="mrow" data-m="${m.row}"><b>${esc(m.n)}</b><small>${m.x.unpaid.length?`<span class="due">미납 ${m.x.unpaid.join(', ')}월</span>`:'다 냄'}</small><span class="bar12">${runs(m).map(([i,n,c])=>`<i class="c-${c} ${n===1&&i+1===mon?'on':''}" style="grid-column:span ${n}">${span(i,n)}</i>`).join('')}</span>${lateText(m)}</button>`;
 
 /* 회원명단: 가장 최근 연도의 회원에 회원명단 시트의 직책과 번호를 붙입니다. 탈퇴한 회원은 뺍니다. */
