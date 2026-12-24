@@ -158,6 +158,11 @@ function readYear_(sh) {
   const members = rows(3, at.fee);
   const byRow = {};
   members.forEach((m) => { byRow[m.row] = m; });
+  // 입금한 날은 입금 칸의 메모에 "2026-12-01 30,000원" 형식으로 들어 있습니다.
+  sh.getRange(3, 4, at.fee - 3, 12).getNotes().forEach((r, i) => r.forEach((t, k) => {
+    const d = dates_(t), m = byRow[i + 3];
+    if (m && d.length) (m.d = m.d || {})[k + 1] = d;
+  }));
   // 병합된 칸은 첫 칸에만 값이 있으므로 나머지 달에도 채워 보냅니다.
   sh.getRange(3, 4, at.fee - 3, 12).getMergedRanges().forEach((g) => {
     const m = byRow[g.getRow()];
@@ -170,6 +175,13 @@ function readYear_(sh) {
     inc: rows(at.fee + 1, at.inc), exp: rows(at.inc + 1, at.exp),
     bal: v[at.bal - 1].slice(3, 15).map(Number), at: at,
   };
+}
+
+const DATE_ = /^(\d{4}-\d{2}-\d{2}) ([\d,]+)원$/;
+/** 메모에서 날짜 줄만 읽습니다. 직접 적어 둔 다른 메모는 화면으로 보내지 않습니다. */
+function dates_(note) {
+  return String(note || '').split('\n').map((l) => l.trim().match(DATE_)).filter(Boolean)
+    .map((x) => [x[1], Number(x[2].replace(/,/g, ''))]);
 }
 
 function readLedger_() {
@@ -189,7 +201,7 @@ function readLedger_() {
 function load_(role) {
   const years = book_().getSheets().filter((s) => /^\d{4}$/.test(s.getName()))
     .map(readYear_).sort((a, b) => a.y - b.y);
-  return { role: role, years: years, ledger: readLedger_(), url: role === 'admin' ? book_().getUrl() : '' };
+  return { role: role, years: years, ledger: readLedger_(), dates: true, url: role === 'admin' ? book_().getUrl() : '' };
 }
 
 /* ---------- 쓰기 ---------- */
@@ -234,7 +246,17 @@ function split_(ops, sh, r, c) {
   return v;
 }
 
-/** arg: {y, row, n, cells:[{m, old, v}], note:{old, v}} */
+/** 칸의 메모에서 날짜 줄만 바꾸고, 직접 적어 둔 다른 메모는 그대로 둡니다. */
+function putDates_(ops, sh, r, c, list) {
+  const g = sh.getRange(r, c), b = g.getNote();
+  const rest = b.split('\n').filter((l) => l.trim() && !DATE_.test(l.trim()));
+  const a = rest.concat(list.map((x) => x[0] + ' ' + String(x[1]).replace(/\B(?=(\d{3})+$)/g, ',') + '원')).join('\n');
+  if (a === b) return;
+  g.setNote(a);
+  ops.push({ s: sh.getName(), r: r, c: c, k: 'note', b: b, a: a });
+}
+
+/** arg: {y, row, n, cells:[{m, old, v}], note:{old, v}, dates:{m, list:[['YYYY-MM-DD', 금액]]}} */
 function cells_(arg, ops) {
   const sh = yearSheet_(arg.y);
   const cur = readYear_(sh).members.find((m) => m.row === arg.row && m.n === arg.n);
@@ -246,12 +268,22 @@ function cells_(arg, ops) {
     return { m: m, v: typeof x.v === 'number' ? amount_(x.v) : text_(x.v, 30) };
   });
   if (arg.note && cur.note !== arg.note.old) throw stale;
+  const days = arg.dates && {
+    m: month_(arg.dates.m),
+    list: (arg.dates.list || []).slice(0, 20).map((x) => {
+      const d = String(x[0]).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (!d || +d[1] !== Number(arg.y) || +d[2] !== Number(arg.dates.m) || +d[3] < 1 || +d[3] > 31) throw new Error('입금한 날을 확인해 주세요.');
+      return [d[0], amount_(x[1])];
+    }),
+  };
   list.forEach((x) => {
     const before = split_(ops, sh, arg.row, x.m + 3);
     put_(ops, sh, arg.row, x.m + 3, x.v, before);
   });
+  if (days) putDates_(ops, sh, arg.row, days.m + 3, days.list);
   if (arg.note) put_(ops, sh, arg.row, 17, text_(arg.note.v, 60));
   return arg.y + '년 ' + arg.n + ': ' + list.map((x) => x.m + '월 ' + (x.v === '' ? '비움' : x.v)).join(', ')
+    + (days ? ' / ' + days.m + '월 입금한 날 ' + (days.list.map((x) => x[0]).join(', ') || '지움') : '')
     + (arg.note ? ' / 비고 "' + text_(arg.note.v, 60) + '"' : '');
 }
 
@@ -361,6 +393,7 @@ function year_(arg) {
   const fees = sh.getRange(3, 4, at.fee - 3, 12);
   fees.breakApart();
   fees.clearContent();
+  fees.clearNote();
   sh.getRange(3, 17, at.fee - 3, 1).clearContent();
   [[at.fee + 1, at.inc], [at.inc + 1, at.exp]].forEach((p) => {
     sh.getRange(p[0], 4, p[1] - p[0], 12).clearContent();
@@ -383,15 +416,16 @@ function undo_(arg) {
   if (!s) throw new Error('되돌릴 수 있는 시간이 지났습니다. 시트에서 직접 고쳐 주세요.');
   const ops = JSON.parse(s).reverse();
   const cell = (o) => book_().getSheetByName(o.s).getRange(o.r, o.c);
+  const now = (o) => (o.k ? cell(o).getNote() : raw_(cell(o)));
   const seen = {};
   ops.forEach((o) => {
-    const k = o.s + '!' + o.r + ',' + o.c;
-    if (!seen[k] && JSON.stringify(raw_(cell(o))) !== JSON.stringify(o.a)) {
+    const k = o.s + '!' + o.r + ',' + o.c + (o.k || '');
+    if (!seen[k] && JSON.stringify(now(o)) !== JSON.stringify(o.a)) {
       throw new Error('그 뒤에 시트가 바뀌어 되돌리지 않았습니다. 시트에서 직접 고쳐 주세요.');
     }
     seen[k] = 1;
   });
-  ops.forEach((o) => cell(o).setValue(o.b));
+  ops.forEach((o) => { if (o.k) cell(o).setNote(o.b); else cell(o).setValue(o.b); });
   cache.remove(key);
   return '직전 입력을 되돌렸습니다';
 }
