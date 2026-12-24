@@ -1,7 +1,7 @@
 /*
  * 납부 해석: 입금액 3만원을 한 달분으로 보고, 어느 달 회비인지 맞춥니다.
  * 2026년 12월 입금부터: 무조건 가장 오래 밀린 달부터 차례로 채웁니다 (작년 미납분 > 올해 앞달 > 그달 > 다음 달).
- *   2026년 10월분부터는 지난달까지 못 채운 달이면 비고에 적지 않아도 미납이고, 이번 달은 아직 미확인입니다.
+ *   2026년 10월분부터는 이번 달까지 못 채운 달이면 비고에 적지 않아도 미납입니다.
  * 그 전 입금의 우선순위: 비고에 적힌 작년 미납분 > "N월에 납부"로 적힌 달 > (2달치 이상이면) 작년 미납분 > 그달 > 그해에 비어 있는 달
  * 결과는 회원마다 m.x에 넣습니다.
  *   cov[i]  i+1월 회비를 낸 입금 {y, m}      dep[i]  i+1월 입금이 메운 달 {list:[[년,월]], annual, next}
@@ -105,7 +105,7 @@ function settle(years, now) {
     const x = m.x;
     const note = owed(m);
     x.unpaid = m.c.flatMap((v, i) => (!x.cov[i] && (note.includes(i + 1)
-      || (inOrder(y.y, i + 1) && y.y * 12 + i + 1 < now && !EXEMPT(v) && !/완료/.test(v) && !left_(m))) ? [i + 1] : []));
+      || (inOrder(y.y, i + 1) && y.y * 12 + i + 1 <= now && !EXEMPT(v) && !/완료/.test(v) && !left_(m))) ? [i + 1] : []));
     x.old = x.oldRef ? x.oldRef.arr.map((i) => i + 1) : [];
     delete x.oldRef;
     x.late = x.cov.filter((c, i) => c && !c.annual && c.y * 12 + c.m > y.y * 12 + i + 1).length;
